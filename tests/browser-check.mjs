@@ -87,6 +87,7 @@ ok("toko: pesan WhatsApp tersusun; tombol kirim menunggu nomor WhatsApp diisi");
 await shop.locator("#confirmation").screenshot({path: `${SHOTS}/2-pesan-whatsapp.png`});
 
 // 3. The assistant's read action and its confirmation dialog, without a model.
+await shop.waitForFunction(() => window.__nsweb && window.__nsweb.engine, null, {timeout: 20000});
 const state = await shop.evaluate(async () => {
   const {engine} = window.__nsweb;
   const scope = {base: engine.top.base, network: engine.top.network.name};
