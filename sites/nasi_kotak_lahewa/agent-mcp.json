@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "nasi_kotak_lahewa",
+  "front_man": "nasi_kotak_lahewa_asisten",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

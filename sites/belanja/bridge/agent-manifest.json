@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "agen_belanja"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

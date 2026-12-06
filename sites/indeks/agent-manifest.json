@@ -1,0 +1,79 @@
+{
+  "brand": "Indeks Terbuka Pasar Agen",
+  "networks": [
+    {
+      "name": "indeks_umkm",
+      "front_man": "indeks_umkm_asisten",
+      "hocon": "./indeks_umkm.network.json",
+      "description": "Cari usaha kecil yang punya agen AI sendiri menurut kategori dan wilayah antar.",
+      "tags": [
+        "agentified-website",
+        "pasar-agen",
+        "direktori",
+        "indeks"
+      ],
+      "sample_queries": [
+        "Usaha nasi kotak apa saja yang bisa antar ke Gunungsitoli?",
+        "Kategori usaha apa saja yang ada di indeks ini?",
+        "Tampilkan di halaman semua usaha di Nias Utara.",
+        "Toko mana yang paling murah?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "indeks_umkm",
+    "front_man": "indeks_umkm_asisten",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5e4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "indeks_umkm",
+        "front_man": "indeks_umkm_asisten",
+        "aliases": [
+          "indeks_umkm",
+          "indeks_umkm_asisten"
+        ],
+        "url": "indeks_umkm"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_businesses",
+      "show_on_page"
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "brand": "Agen Belanja Pasar Agen",
+  "networks": [
+    {
+      "name": "agen_belanja",
+      "front_man": "agen_belanja_asisten",
+      "hocon": "./agen_belanja.network.json",
+      "description": "Tulis kebutuhan Anda; agen mencari toko kecil di indeks terbuka, bertanya ke agen tiap toko, membandingkan penawaran, lalu membantu memesan lewat WhatsApp.",
+      "tags": [
+        "agentified-website",
+        "pasar-agen",
+        "agen-belanja"
+      ],
+      "sample_queries": [
+        "Saya butuh 50 nasi kotak untuk rapat hari Kamis minggu depan jam 12.00, antar ke Gunungsitoli. Bandingkan tokonya.",
+        "Toko nasi kotak mana saja yang bisa antar ke Nias Utara?",
+        "Kosongkan tabel penawaran.",
+        "Bisa bayar semua pesanan sekaligus di situs ini?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://nasi-kotak-lahewa-production.up.railway.app",
+    "https://contoh-katering-melati-production.up.railway.app",
+    "https://contoh-dapur-ina-production.up.railway.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agen_belanja",
+    "front_man": "agen_belanja_asisten",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5e4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agen_belanja",
+        "front_man": "agen_belanja_asisten",
+        "aliases": [
+          "agen_belanja",
+          "agen_belanja_asisten"
+        ],
+        "url": "agen_belanja"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_page_state",
+      "find_shops",
+      "save_offers",
+      "clear_offers"
+    ]
+  }
+}

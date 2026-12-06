@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "contoh_katering_melati",
+      "front_man": "contoh_katering_melati_asisten",
+      "aliases": [
+        "contoh_katering_melati",
+        "contoh_katering_melati_asisten"
+      ],
+      "url": "contoh_katering_melati"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

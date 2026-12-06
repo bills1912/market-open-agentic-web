@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "agen_belanja",
+      "front_man": "agen_belanja_asisten",
+      "aliases": [
+        "agen_belanja",
+        "agen_belanja_asisten"
+      ],
+      "url": "agen_belanja"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

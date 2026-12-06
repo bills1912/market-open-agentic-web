@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Agen belanja terbuka: satu permintaan, banyak toko kecil. Agen ini bertanya langsung ke agen milik tiap toko, membandingkan penawaran, lalu Anda memesan lewat WhatsApp.">
+    <title>Agen Belanja · Pasar Agen</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="belanja.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">Pasar Agen · Agen Belanja</span>
+      <nav aria-label="Navigasi utama"><a href="#asisten">Mulai</a><a href="#penawaran">Penawaran</a><a href="#cara">Cara kerja</a></nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <p class="eyebrow">Satu permintaan, banyak toko kecil</p>
+        <h1 id="title">Agen belanja yang bertanya langsung ke agen milik toko</h1>
+        <p>Tulis kebutuhan Anda. Agen ini mencari toko di <a id="index-link" href="#">indeks terbuka</a>, lalu bertanya ke agen milik tiap toko. Setiap toko menjawab sendiri tentang menu, harga dan aturannya. Anda membandingkan, memilih, lalu memesan langsung ke penjual lewat WhatsApp. Tidak ada komisi dan tidak ada peringkat berbayar.</p>
+        <p class="agent-note">Sebelum menghubungi toko mana pun, Anda dimintai izin. Nama, alamat dan nomor Anda tidak pernah dikirim ke agen toko: Anda sendiri yang mengetiknya di jendela toko saat memesan.</p>
+      </section>
+
+      <section id="asisten" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Mau beli apa?</h2>
+        <p class="assistant-note">Pesan Anda dan jawaban toko dikirim ke penyedia AI yang Anda pilih di pengaturan di bawah. Panggilan ke agen toko memakai kunci API Anda, setelah Anda mengizinkannya.</p>
+        <p id="assistant-status" role="status">Menyiapkan asisten… Jika pesan ini tidak berubah, asisten gagal dimuat.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ Pengaturan model AI</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <section id="penawaran" class="card" aria-labelledby="offers-heading">
+        <h2 id="offers-heading">Penawaran toko</h2>
+        <p id="offers-request" class="muted"></p>
+        <p id="offers-empty" class="muted">Belum ada penawaran. Minta agen membandingkan toko, dan jawaban tiap toko muncul di sini.</p>
+        <div style="overflow-x: auto;">
+          <table id="offers-table" class="compare" hidden>
+            <thead><tr><th>Toko</th><th>Menu</th><th>Harga/kotak</th><th>Perkiraan total</th><th>Tanggal</th><th>Syarat</th><th>Antar</th></tr></thead>
+            <tbody id="offers-body"></tbody>
+          </table>
+        </div>
+        <p><button id="clear-offers" type="button" class="link">Kosongkan tabel</button></p>
+      </section>
+
+      <section id="cara" class="card" aria-labelledby="how-heading">
+        <h2 id="how-heading">Cara kerja</h2>
+        <ol class="steps">
+          <li>Agen mencari toko yang cocok di indeks terbuka. Indeks hanya mencatat alamat, tidak menjual peringkat.</li>
+          <li>Dengan izin Anda, agen bertanya ke agen milik tiap toko. Toko menjawab dari datanya sendiri, di browser Anda, dengan kunci AI Anda.</li>
+          <li>Penawaran muncul berdampingan di halaman ini. Fakta yang tidak disebut toko ditulis "tidak disebut".</li>
+          <li>Anda memilih toko. Jendela toko itu terbuka, Anda mengetik nama dan alamat di sana, dan pesanan terkirim lewat WhatsApp Anda sendiri.</li>
+        </ol>
+        <h3>Toko yang bisa ditanya agen ini</h3>
+        <ul id="partners"></ul>
+      </section>
+    </main>
+    <footer>Pasar Agen · Agen belanja terbuka · Kode sumber terbuka</footer>
+  </body>
+</html>

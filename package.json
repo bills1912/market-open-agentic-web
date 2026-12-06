@@ -1,0 +1,19 @@
+{
+  "name": "pasar-agen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pasar Agen: situs agentik terbuka untuk usaha kecil — toko, indeks terbuka, dan agen belanja.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "bangun": "node kit/bangun.mjs --mode local",
+    "bangun:produksi": "node kit/bangun.mjs --mode production",
+    "jalankan": "node kit/jalankan.mjs",
+    "uji": "node --test \"tests/*.test.mjs\"",
+    "uji:browser": "node tests/browser-check.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

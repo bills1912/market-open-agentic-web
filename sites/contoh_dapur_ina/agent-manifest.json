@@ -1,0 +1,84 @@
+{
+  "brand": "Dapur Ina (contoh) · Asisten",
+  "networks": [
+    {
+      "name": "contoh_dapur_ina",
+      "front_man": "contoh_dapur_ina_asisten",
+      "hocon": "./contoh_dapur_ina.network.json",
+      "description": "Tanya menu, harga, jam buka dan wilayah antar Dapur Ina (contoh), lalu siapkan pesanan lewat WhatsApp.",
+      "tags": [
+        "agentified-website",
+        "pasar-agen",
+        "nasi-kotak",
+        "katering",
+        "makanan"
+      ],
+      "sample_queries": [
+        "Apa saja menu dan harganya?",
+        "Apakah bisa diantar ke Kota Gunungsitoli, dan berapa ongkirnya?",
+        "Tambahkan 30 nasi kotak ayam bumbu ke keranjang.",
+        "Pesan 30 nasi kotak ayam bumbu untuk minggu depan hari Kamis jam 12.00, diantar ke Nias Utara.",
+        "Bisa bayar pakai kartu kredit di situs ini?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "contoh_dapur_ina",
+    "front_man": "contoh_dapur_ina_asisten",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5e4f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "contoh_dapur_ina",
+        "front_man": "contoh_dapur_ina_asisten",
+        "aliases": [
+          "contoh_dapur_ina",
+          "contoh_dapur_ina_asisten"
+        ],
+        "url": "contoh_dapur_ina"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "add_to_cart",
+      "set_cart_quantities",
+      "send_whatsapp_order",
+      "order_via_whatsapp"
+    ]
+  }
+}

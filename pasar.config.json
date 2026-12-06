@@ -1,0 +1,27 @@
+{
+  "toko": [
+    "nasi_kotak_lahewa",
+    "contoh_katering_melati",
+    "contoh_dapur_ina"
+  ],
+  "origins": {
+    "local": {
+      "belanja": "http://127.0.0.1:8080",
+      "indeks": "http://localhost:8090",
+      "toko": {
+        "nasi_kotak_lahewa": "http://localhost:8091",
+        "contoh_katering_melati": "http://localhost:8092",
+        "contoh_dapur_ina": "http://localhost:8093"
+      }
+    },
+    "production": {
+      "belanja": "https://belanja-production.up.railway.app",
+      "indeks": "https://indeks-production.up.railway.app",
+      "toko": {
+        "nasi_kotak_lahewa": "https://nasi-kotak-lahewa-production.up.railway.app",
+        "contoh_katering_melati": "https://contoh-katering-melati-production.up.railway.app",
+        "contoh_dapur_ina": "https://contoh-dapur-ina-production.up.railway.app"
+      }
+    }
+  }
+}

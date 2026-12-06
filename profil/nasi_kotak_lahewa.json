@@ -1,0 +1,21 @@
+{
+  "slug": "nasi_kotak_lahewa",
+  "nama": "Nasi Kotak Lahewa",
+  "catatanNama": "Nama sementara. Ganti dengan nama usaha yang sebenarnya.",
+  "kategori": "Nasi kotak",
+  "kategoriIndeks": ["nasi-kotak", "katering", "makanan"],
+  "deskripsi": "Nasi kotak siap santap untuk acara, rapat, syukuran dan kegiatan kantor di Nias Utara dan Gunungsitoli.",
+  "lokasi": {"kecamatan": "Lahewa", "kabupaten": "Nias Utara", "provinsi": "Sumatera Utara"},
+  "zonaWaktu": "Asia/Jakarta",
+  "jamBuka": {"buka": "09:00", "tutup": null},
+  "wilayahAntar": ["Nias Utara", "Kota Gunungsitoli"],
+  "bisaDiambil": false,
+  "pembayaran": ["Transfer bank (nomor rekening diberikan penjual lewat WhatsApp)"],
+  "whatsapp": "",
+  "catatanHarga": "Harga perkiraan. Penjual memastikan harga akhir saat membalas WhatsApp.",
+  "menu": [
+    {"id": "nasi_kotak", "nama": "Nasi kotak", "porsi": "1 kotak", "harga": 35000, "isi": null}
+  ],
+  "aturan": {"minimalPesan": null, "pesanHariSebelumnya": null, "ongkir": null},
+  "contoh": false
+}

@@ -1,0 +1,21 @@
+{
+  "slug": "contoh_katering_melati",
+  "nama": "Katering Melati (contoh)",
+  "kategori": "Nasi kotak",
+  "kategoriIndeks": ["nasi-kotak", "katering", "makanan"],
+  "deskripsi": "Toko contoh untuk demonstrasi: nasi kotak dan katering acara di Kota Gunungsitoli. Data rekaan.",
+  "lokasi": {"kecamatan": "Gunungsitoli", "kabupaten": "Kota Gunungsitoli", "provinsi": "Sumatera Utara"},
+  "zonaWaktu": "Asia/Jakarta",
+  "jamBuka": {"buka": "08:00", "tutup": "18:00"},
+  "wilayahAntar": ["Kota Gunungsitoli"],
+  "bisaDiambil": true,
+  "pembayaran": ["Transfer bank", "Tunai saat diambil"],
+  "whatsapp": "",
+  "catatanHarga": null,
+  "menu": [
+    {"id": "ayam_goreng", "nama": "Nasi kotak ayam goreng", "porsi": "1 kotak", "harga": 30000, "isi": "Nasi, ayam goreng, sayur, sambal, kerupuk, air mineral"},
+    {"id": "ikan_bakar", "nama": "Nasi kotak ikan bakar", "porsi": "1 kotak", "harga": 38000, "isi": "Nasi, ikan bakar, sayur, sambal, buah, air mineral"}
+  ],
+  "aturan": {"minimalPesan": 20, "pesanHariSebelumnya": 1, "ongkir": "Gratis untuk 30 kotak atau lebih di Kota Gunungsitoli; di bawah itu Rp20.000"},
+  "contoh": true
+}

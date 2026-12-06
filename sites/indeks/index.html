@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Indeks terbuka usaha kecil yang punya agen AI sendiri. Agen belanja mana pun bisa mencari di sini, tanpa peringkat berbayar.">
+    <title>Indeks Terbuka Pasar Agen</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="indeks.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">Pasar Agen · Indeks Terbuka</span>
+      <nav aria-label="Navigasi utama"><a href="#cari">Cari</a><a href="#daftar">Daftar</a><a href="#asisten">Tanya</a></nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <p class="eyebrow">Untuk agen belanja mana pun</p>
+        <h1 id="title">Indeks terbuka usaha kecil yang punya agen sendiri</h1>
+        <p>Setiap usaha di sini menerbitkan agen AI di situsnya sendiri. Indeks ini hanya mencatat alamatnya, jenis usahanya dan wilayah antarnya. Tidak ada peringkat berbayar, tidak ada komisi, dan siapa pun boleh menjalankan salinannya.</p>
+        <p class="agent-note"><span id="count">0</span> usaha terdaftar · diperbarui <span id="updated"></span> · data publik: <a href="registry.json">registry.json</a></p>
+      </section>
+
+      <section id="cari" class="card" aria-labelledby="search-heading">
+        <h2 id="search-heading">Cari usaha</h2>
+        <form id="filters" class="layout" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+          <div><label for="f-kategori">Kategori</label><select id="f-kategori" name="kategori"><option value="">Semua</option></select></div>
+          <div><label for="f-wilayah">Wilayah antar</label><input id="f-wilayah" name="wilayah" placeholder="Gunungsitoli"></div>
+          <div><label for="f-kata">Kata kunci</label><input id="f-kata" name="kata" placeholder="rendang"></div>
+          <div style="align-self: end;"><button type="submit">Cari</button></div>
+        </form>
+        <p id="result-note" class="muted" role="status"></p>
+        <ul id="results" class="list"></ul>
+      </section>
+
+      <section id="daftar" class="card" aria-labelledby="join-heading">
+        <h2 id="join-heading">Daftarkan usaha Anda</h2>
+        <ol class="steps">
+          <li>Isi profil usaha (nama, menu, harga, wilayah antar, nomor WhatsApp) dalam satu file.</li>
+          <li>Jalankan generator Pasar Agen: situs toko dan agennya jadi, siap di-hosting gratis.</li>
+          <li>Kirim alamat jaringan agen Anda ke indeks ini. Agen belanja mana pun bisa langsung menemukan Anda.</li>
+        </ol>
+        <p class="muted">Situs dan agen tetap milik Anda. Indeks ini tidak menyimpan data pembeli dan tidak ikut dalam pesanan.</p>
+      </section>
+
+      <section id="asisten" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Tanya indeks</h2>
+        <p>Tanyakan usaha apa yang melayani wilayah Anda. Agen belanja di situs lain juga bisa memanggil indeks ini sebagai mitra.</p>
+        <p class="assistant-note">Pesan Anda dan data halaman ini dikirim ke penyedia AI yang Anda pilih di pengaturan di bawah.</p>
+        <p id="assistant-status" role="status">Menyiapkan asisten… Jika pesan ini tidak berubah, asisten gagal dimuat. Halaman tetap bisa dipakai langsung.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ Pengaturan model AI</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+    </main>
+    <footer>Pasar Agen · Indeks terbuka · Kode sumber terbuka</footer>
+  </body>
+</html>

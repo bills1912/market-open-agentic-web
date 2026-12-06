@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "indeks_umkm",
+      "front_man": "indeks_umkm_asisten",
+      "aliases": [
+        "indeks_umkm",
+        "indeks_umkm_asisten"
+      ],
+      "url": "indeks_umkm"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

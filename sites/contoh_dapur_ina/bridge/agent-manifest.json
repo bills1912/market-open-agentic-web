@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "contoh_dapur_ina"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

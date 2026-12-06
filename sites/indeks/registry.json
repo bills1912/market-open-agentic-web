@@ -1,0 +1,76 @@
+{
+  "versi": 1,
+  "nama": "Indeks Terbuka Pasar Agen",
+  "diperbarui": "2026-12-06",
+  "catatan": "Daftar usaha kecil yang menerbitkan jaringan agen sendiri. Urutan alfabetis; tidak ada peringkat berbayar.",
+  "usaha": [
+    {
+      "slug": "nasi_kotak_lahewa",
+      "nama": "Nasi Kotak Lahewa",
+      "kategori": [
+        "nasi-kotak",
+        "katering",
+        "makanan"
+      ],
+      "jenis": "Nasi kotak",
+      "lokasi": {
+        "kecamatan": "Lahewa",
+        "kabupaten": "Nias Utara",
+        "provinsi": "Sumatera Utara"
+      },
+      "wilayahAntar": [
+        "Nias Utara",
+        "Kota Gunungsitoli"
+      ],
+      "deskripsi": "Nasi kotak siap santap untuk acara, rapat, syukuran dan kegiatan kantor di Nias Utara dan Gunungsitoli.",
+      "halaman": "https://nasi-kotak-lahewa-production.up.railway.app/",
+      "jaringan": "https://nasi-kotak-lahewa-production.up.railway.app/nasi_kotak_lahewa",
+      "contoh": false
+    },
+    {
+      "slug": "contoh_katering_melati",
+      "nama": "Katering Melati (contoh)",
+      "kategori": [
+        "nasi-kotak",
+        "katering",
+        "makanan"
+      ],
+      "jenis": "Nasi kotak",
+      "lokasi": {
+        "kecamatan": "Gunungsitoli",
+        "kabupaten": "Kota Gunungsitoli",
+        "provinsi": "Sumatera Utara"
+      },
+      "wilayahAntar": [
+        "Kota Gunungsitoli"
+      ],
+      "deskripsi": "Toko contoh untuk demonstrasi: nasi kotak dan katering acara di Kota Gunungsitoli. Data rekaan.",
+      "halaman": "https://contoh-katering-melati-production.up.railway.app/",
+      "jaringan": "https://contoh-katering-melati-production.up.railway.app/contoh_katering_melati",
+      "contoh": true
+    },
+    {
+      "slug": "contoh_dapur_ina",
+      "nama": "Dapur Ina (contoh)",
+      "kategori": [
+        "nasi-kotak",
+        "katering",
+        "makanan"
+      ],
+      "jenis": "Nasi kotak",
+      "lokasi": {
+        "kecamatan": "Tuhemberua",
+        "kabupaten": "Nias Utara",
+        "provinsi": "Sumatera Utara"
+      },
+      "wilayahAntar": [
+        "Nias Utara",
+        "Kota Gunungsitoli"
+      ],
+      "deskripsi": "Toko contoh untuk demonstrasi: nasi kotak rumahan dari Tuhemberua untuk Nias Utara dan Gunungsitoli. Data rekaan.",
+      "halaman": "https://contoh-dapur-ina-production.up.railway.app/",
+      "jaringan": "https://contoh-dapur-ina-production.up.railway.app/contoh_dapur_ina",
+      "contoh": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "nasi_kotak_lahewa",
+      "front_man": "nasi_kotak_lahewa_asisten",
+      "aliases": [
+        "nasi_kotak_lahewa",
+        "nasi_kotak_lahewa_asisten"
+      ],
+      "url": "nasi_kotak_lahewa"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
