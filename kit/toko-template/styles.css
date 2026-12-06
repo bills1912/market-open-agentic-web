@@ -57,6 +57,9 @@ button.link { background: transparent; color: var(--error); border: 0; padding: 
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 footer { text-align: center; color: var(--muted); padding: 24px; font-size: .9rem; }
 footer p { margin: 4px 0; }
+footer .credit strong { color: var(--ink); font-weight: 600; }
+footer .credit a { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--muted); text-decoration: none; border-radius: 6px; padding: 0 4px; }
+footer .credit a:hover, footer .credit a:focus-visible { color: var(--brand); }
 table.compare { width: 100%; border-collapse: collapse; font-size: .95rem; }
 table.compare th, table.compare td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.compare th { background: #f4f1ea; }
