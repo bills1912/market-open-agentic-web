@@ -1,0 +1,10 @@
+Pasar Agen
+Copyright 2026 Bill Van Ricardo Zalukhu
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the browser runtime and build scripts of the agentify-website skill
+from the agentic-web project (https://github.com/cognizant-ai-labs/agentic-web),
+also licensed under the Apache License, Version 2.0, in vendor/agentify-website/.
+The files kit/shared/assistant-mount.js and kit/shared/chat-follow.js are adapted
+from that project's templates and examples.

@@ -234,6 +234,8 @@ async function copyBase(template, out) {
   await cp(path.join(KIT, "toko-template", "styles.css"), path.join(out, "styles.css"));
   await cp(path.join(KIT, "toko-template", "favicon.svg"), path.join(out, "favicon.svg"));
   await cp(path.join(SKILL, "runtime"), path.join(out, "runtime"), {recursive: true});
+  const page = path.join(out, "index.html");
+  await writeFile(page, (await readFile(page, "utf8")).replaceAll("{{REPO}}", config.repo));
 }
 
 /**

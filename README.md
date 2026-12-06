@@ -172,6 +172,9 @@ Cloudflare Pages or Netlify.
 
 ## License
 
-Apache 2.0. The reference runtime and scripts in `vendor/agentify-website/` come from
+Licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). Every site links
+to the license and this repository in its footer.
+
+The reference runtime and scripts in `vendor/agentify-website/` come from
 [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web), under its
 Apache 2.0 license (`vendor/agentify-website/LICENSE-agentic-web`).
