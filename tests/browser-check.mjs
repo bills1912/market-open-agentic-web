@@ -47,8 +47,8 @@ for (const [name, url] of Object.entries(sites)) {
   await page.goto(url);
   await page.waitForFunction(() => !/Menyiapkan asisten/.test(document.querySelector("#assistant-status").textContent), null, {timeout: 15000});
   const status = await page.textContent("#assistant-status");
-  assert.match(status, /butuh kunci API/);
-  ok(`${name}: halaman dimuat, asisten menyala dan menunggu kunci API`);
+  assert.match(status, /butuh kunci API|dibayar oleh situs ini/);
+  ok(`${name}: halaman dimuat, asisten menyala (${/dibayar/.test(status) ? "mode demo, tanpa kunci" : "menunggu kunci API"})`);
   await page.close();
 }
 
