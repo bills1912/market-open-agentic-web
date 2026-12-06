@@ -57,7 +57,7 @@ export class Indeks {
     return {
       hasil: hasil,
       jumlahTerdaftar: this.registry.usaha.length,
-      urutan: "Alfabetis, usaha nyata sebelum toko contoh. Indeks ini tidak menjual peringkat.",
+      urutan: "Alphabetical, real businesses before sample shops. This index sells no rankings.",
       kategoriTersedia: this.categories(),
     };
   }
@@ -87,9 +87,11 @@ export class Indeks {
     return {
       nama: usaha.nama,
       jenis: usaha.jenis,
+      jenisEn: usaha.jenisEn || null,
       lokasi: `${usaha.lokasi.kecamatan}, ${usaha.lokasi.kabupaten}`,
       wilayahAntar: usaha.wilayahAntar,
       deskripsi: usaha.deskripsi,
+      deskripsiEn: usaha.deskripsiEn || null,
       halaman: usaha.halaman,
       jaringanAgen: usaha.jaringan,
       contoh: usaha.contoh,

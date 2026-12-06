@@ -35,22 +35,35 @@ export const PROFIL = {
       "nama": "Nasi kotak ayam goreng",
       "porsi": "1 kotak",
       "harga": 30000,
-      "isi": "Nasi, ayam goreng, sayur, sambal, kerupuk, air mineral"
+      "isi": "Nasi, ayam goreng, sayur, sambal, kerupuk, air mineral",
+      "namaEn": "Fried chicken boxed meal",
+      "porsiEn": "1 box",
+      "isiEn": "Rice, fried chicken, vegetables, chili sauce, crackers, bottled water"
     },
     {
       "id": "ikan_bakar",
       "nama": "Nasi kotak ikan bakar",
       "porsi": "1 kotak",
       "harga": 38000,
-      "isi": "Nasi, ikan bakar, sayur, sambal, buah, air mineral"
+      "isi": "Nasi, ikan bakar, sayur, sambal, buah, air mineral",
+      "namaEn": "Grilled fish boxed meal",
+      "porsiEn": "1 box",
+      "isiEn": "Rice, grilled fish, vegetables, chili sauce, fruit, bottled water"
     }
   ],
   "aturan": {
     "minimalPesan": 20,
     "pesanHariSebelumnya": 1,
-    "ongkir": "Gratis untuk 30 kotak atau lebih di Kota Gunungsitoli; di bawah itu Rp20.000"
+    "ongkir": "Gratis untuk 30 kotak atau lebih di Kota Gunungsitoli; di bawah itu Rp20.000",
+    "ongkirEn": "Free for 30 boxes or more in Gunungsitoli City; Rp20.000 below that"
   },
   "contoh": true,
+  "kategoriEn": "Boxed meals",
+  "deskripsiEn": "Sample shop for demonstration: boxed meals and event catering in Gunungsitoli City. Invented data.",
+  "pembayaranEn": [
+    "Bank transfer",
+    "Cash on pickup"
+  ],
   "pemanggilPesanan": [
     "https://belanja-production.up.railway.app"
   ]

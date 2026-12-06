@@ -10,7 +10,7 @@
 // headers, then runs the agentify-website skill's build_network.mjs, which writes the
 // published .network.json, the action bridge and the discovery files, and checks them.
 
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -154,11 +154,7 @@ function manifest(spec) {
         sample_queries: spec.sampleQueries,
       },
     ],
-    llm_router: {
-      base_url: "https://api.otari.ai/api/v1",
-      mock: false,
-      byok_router: "https://api.otari.ai/api/v1",
-    },
+    llm_router: llmRouter(),
     allowed_peers: spec.allowedPeers,
     peer_policy: {
       mode: "closed",
@@ -206,6 +202,22 @@ function manifest(spec) {
 }
 
 /**
+ * The default model router. With a demo router in pasar.config.json for this mode, the
+ * sites call it with no key and the publisher pays (spec section 4, "Default inference");
+ * a visitor who adds their own key moves to Otari, and their key never reaches the demo
+ * router. Without one, every visitor brings a key.
+ *
+ * :return: The manifest's llm_router.
+ */
+function llmRouter() {
+  const demo = (config.demoRouter || {})[mode];
+  if (demo) {
+    return {base_url: demo, publisher_funded: true, mock: false, byok_router: "https://api.otari.ai/api/v1"};
+  }
+  return {base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1"};
+}
+
+/**
  * The hosting headers for Cloudflare Pages or Netlify: CORS on the public agent files,
  * the sandbox worker's policy, and no framing limits on bridge/.
  *
@@ -234,8 +246,12 @@ async function copyBase(template, out) {
   await cp(path.join(KIT, "toko-template", "styles.css"), path.join(out, "styles.css"));
   await cp(path.join(KIT, "toko-template", "favicon.svg"), path.join(out, "favicon.svg"));
   await cp(path.join(SKILL, "runtime"), path.join(out, "runtime"), {recursive: true});
-  const page = path.join(out, "index.html");
-  await writeFile(page, (await readFile(page, "utf8")).replaceAll("{{REPO}}", config.repo).replaceAll("{{KREDIT}}", credit()));
+  for (const name of await readdir(out)) {
+    if (name.endsWith(".html")) {
+      const page = path.join(out, name);
+      await writeFile(page, (await readFile(page, "utf8")).replaceAll("{{REPO}}", config.repo).replaceAll("{{KREDIT}}", credit()));
+    }
+  }
 }
 
 /**
@@ -302,7 +318,7 @@ async function buildToko(profil, origins) {
     "Bisa bayar pakai kartu kredit di situs ini?",
   ];
   const description = `Tanya menu, harga, jam buka dan wilayah antar ${profil.nama}, lalu siapkan pesanan lewat WhatsApp.`;
-  const cannot = "This site cannot take payment (the shop sends transfer details on WhatsApp), cannot confirm an order by itself (the owner confirms on WhatsApp), cannot track, change or cancel an order once it is sent, cannot give discounts or promo codes, and cannot state a rule the owner has not set: facts marked \"Belum dicantumkan\" are unknown, so say so and suggest asking the shop on WhatsApp.";
+  const cannot = "This site cannot take payment (the shop sends transfer details on WhatsApp), cannot confirm an order by itself (the owner confirms on WhatsApp), cannot track, change or cancel an order once it is sent, cannot give discounts or promo codes, and cannot state a rule the owner has not set: facts marked \"Belum dicantumkan\" or \"Not stated\" are unknown, so say so and suggest asking the shop on WhatsApp.";
   const net = hocon({
     siteName: profil.nama,
     description: description,
@@ -341,9 +357,11 @@ How to work:
     nama: profil.nama,
     kategori: profil.kategoriIndeks,
     jenis: profil.kategori,
+    jenisEn: profil.kategoriEn || null,
     lokasi: profil.lokasi,
     wilayahAntar: profil.wilayahAntar,
     deskripsi: profil.deskripsi,
+    deskripsiEn: profil.deskripsiEn || null,
     halaman: `${origin}/`,
     jaringan: `${origin}/${profil.slug}`,
     contoh: Boolean(profil.contoh),

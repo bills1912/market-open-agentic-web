@@ -2,6 +2,7 @@
 // object, App.page, whose search both the page's filters and the assistant's action use.
 import { REGISTRY } from "./registry.js";
 import { Indeks } from "./indeks-logic.js";
+import { I18n } from "./i18n.js";
 
 /**
  * The page object.
@@ -36,6 +37,7 @@ export class App {
   static start(doc) {
     const page = new App(doc);
     App.page = page;
+    I18n.start();
     const select = doc.getElementById("f-kategori");
     for (const tag of App.indeks.categories()) {
       const option = doc.createElement("option");
@@ -51,6 +53,7 @@ export class App {
     doc.getElementById("count").textContent = String(REGISTRY.usaha.length);
     doc.getElementById("updated").textContent = REGISTRY.diperbarui;
     page.show({});
+    I18n.onChange(() => page.show(page.query));
     return page;
   }
 
@@ -65,7 +68,7 @@ export class App {
   }
 
   /**
-   * Search and show the result on the page.
+   * Search and show the result on the page, in the page's language.
    *
    * :param query: kategori, wilayah and kata.
    * :return: The search result.
@@ -73,6 +76,7 @@ export class App {
   show(query) {
     this.query = {...query};
     const result = this.search(query);
+    const en = I18n.lang === "en";
     const list = this.doc.getElementById("results");
     list.replaceChildren();
     for (const usaha of result.hasil) {
@@ -84,25 +88,29 @@ export class App {
       title.append(link);
       const meta = this.doc.createElement("p");
       meta.className = "muted";
-      meta.textContent = `${usaha.jenis} · ${usaha.lokasi} · antar ke ${usaha.wilayahAntar.join(", ")}`;
+      meta.textContent = I18n.t("index.delivers", {
+        jenis: (en && usaha.jenisEn) || usaha.jenis,
+        lokasi: usaha.lokasi,
+        areas: usaha.wilayahAntar.join(", "),
+      });
       const about = this.doc.createElement("p");
-      about.textContent = usaha.deskripsi;
+      about.textContent = (en && usaha.deskripsiEn) || usaha.deskripsi;
       const net = this.doc.createElement("p");
       const code = this.doc.createElement("code");
       code.textContent = usaha.jaringanAgen;
-      net.append("Jaringan agen: ", code);
+      net.append(I18n.t("index.network"), code);
       item.append(title, meta, about, net);
       if (usaha.contoh) {
         const pill = this.doc.createElement("span");
         pill.className = "pill warn";
-        pill.textContent = "Toko contoh";
+        pill.textContent = I18n.t("index.sample");
         item.prepend(pill);
       }
       list.append(item);
     }
     this.doc.getElementById("result-note").textContent = result.hasil.length
-      ? `${result.hasil.length} usaha cocok. ${result.urutan}`
-      : "Belum ada usaha yang cocok.";
+      ? I18n.t("index.matches", {n: result.hasil.length})
+      : I18n.t("index.none");
     return result;
   }
 }

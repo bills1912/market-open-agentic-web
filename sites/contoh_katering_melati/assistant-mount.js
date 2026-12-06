@@ -3,6 +3,7 @@
 // the shop pages, the open index and the shopping agent. Adapted from the agentify-website
 // skill's templates/site.js (Apache 2.0).
 import { ChatFollow } from "./chat-follow.js";
+import { I18n } from "./i18n.js";
 
 /**
  * Boots the runtime and owns the page's own confirmation dialog.
@@ -11,14 +12,15 @@ export class AssistantMount {
   /**
    * Boot the runtime and report the result in the status line.
    *
-   * :param config: greeting (first chat message once a key is set), dialogs (words per
-   *   irreversible action name) and reviewDetails(action, args) returning details by
-   *   label or {refusal}.
+   * :param config: greeting() (the first chat message once the model is ready),
+   *   dialogs() (words per irreversible action name, in the page's language) and
+   *   reviewDetails(action, args) returning details by label or {refusal}.
    * :return: The runtime engine, or null when boot failed.
    */
   static async start(config) {
     AssistantMount.config = config;
     const status = document.querySelector("#assistant-status");
+    status.textContent = I18n.t("assistant.loading");
     const siteBase = new URL("./", import.meta.url).href;
     try {
       const { boot } = await import("./runtime/index.js");
@@ -32,22 +34,37 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       ChatFollow.start(document.querySelector("#agent-app"));
-      const needsKey = !booted.engine.mockLLM
-        && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
-      status.textContent = needsKey
-        ? "Asisten butuh kunci API penyedia AI Anda. Isi di Pengaturan model AI di bawah."
-        : "Asisten tersambung ke halaman ini.";
-      if (!needsKey) {
-        const first = document.querySelector("#ns-msgs .ns-msg.bot");
-        if (first) {
-          first.textContent = config.greeting;
-        }
-      }
+      AssistantMount.showStatus();
+      I18n.onChange(AssistantMount.showStatus);
       return booted.engine;
     } catch (error) {
-      status.textContent = "Asisten gagal dimuat. Halaman tetap bisa dipakai langsung.";
+      status.textContent = I18n.t("assistant.failed");
       console.error("Assistant startup failed", error);
       return null;
+    }
+  }
+
+  /**
+   * Say in the status line whether the assistant is ready, paid for by the site, or
+   * waiting for a key, and greet the visitor in the page's language once it is ready.
+   */
+  static showStatus() {
+    const engine = AssistantMount.engine;
+    const status = document.querySelector("#assistant-status");
+    if (!engine || !status) {
+      return;
+    }
+    const hasKey = Boolean(engine.byokKey) && engine.byokKey !== "demo";
+    const needsKey = !engine.mockLLM && !engine.publisherFundedLLM && !hasKey;
+    if (needsKey) {
+      status.textContent = I18n.t("assistant.needsKey");
+      return;
+    }
+    status.textContent = I18n.t(engine.publisherFundedLLM && !hasKey ? "assistant.readyDemo" : "assistant.ready");
+    const messages = document.querySelectorAll("#ns-msgs .ns-msg");
+    const first = document.querySelector("#ns-msgs .ns-msg.bot");
+    if (first && messages.length === 1) {
+      first.textContent = AssistantMount.config.greeting();
     }
   }
 
@@ -62,12 +79,12 @@ export class AssistantMount {
    *   one of this page's dialog actions with others.
    */
   static async review(items) {
-    const dialogs = AssistantMount.config.dialogs;
+    const dialogs = AssistantMount.config.dialogs();
     const pageOrigin = new URL(document.URL).origin;
     if (items.length > 1) {
       for (const item of items) {
         if (item.origin === pageOrigin && Object.hasOwn(dialogs, item.action)) {
-          throw new Error(`Tidak ada yang dijalankan. "${dialogs[item.action].confirm}" perlu konfirmasi sendiri.`);
+          throw new Error(I18n.t("assistant.onlyAlone", {action: dialogs[item.action].confirm}));
         }
       }
     }
@@ -125,7 +142,7 @@ export class AssistantMount {
       console.error("Could not add details to the confirmation dialog", error);
     }
     return {
-      ...AssistantMount.config.dialogs[item.action],
+      ...AssistantMount.config.dialogs()[item.action],
       details: details,
       refusal: details.refusal,
       exact: `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`,
@@ -134,7 +151,7 @@ export class AssistantMount {
 
   /**
    * Open the confirmation dialog: a question, a sentence, the details, the exact call
-   * under "Detail teknis", and two buttons named after what they do.
+   * under the technical details, and two buttons named after what they do.
    *
    * :param content: The dialog content.
    * :param resolve: Receives true when the visitor confirms.
@@ -153,7 +170,7 @@ export class AssistantMount {
     dialog.append(heading, sentence);
     const exact = document.createElement("details");
     const exactLabel = document.createElement("summary");
-    exactLabel.textContent = "Detail teknis";
+    exactLabel.textContent = I18n.t("assistant.technical");
     const exactText = document.createElement("pre");
     exactText.textContent = content.exact;
     exact.append(exactLabel, exactText);

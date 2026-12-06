@@ -14,6 +14,7 @@ export const REGISTRY = {
         "makanan"
       ],
       "jenis": "Nasi kotak",
+      "jenisEn": "Boxed meals",
       "lokasi": {
         "kecamatan": "Lahewa",
         "kabupaten": "Nias Utara",
@@ -24,6 +25,7 @@ export const REGISTRY = {
         "Kota Gunungsitoli"
       ],
       "deskripsi": "Nasi kotak siap santap untuk acara, rapat, syukuran dan kegiatan kantor di Nias Utara dan Gunungsitoli.",
+      "deskripsiEn": "Ready-to-eat boxed meals (nasi kotak) for events, meetings, thanksgivings and office activities in North Nias and Gunungsitoli.",
       "halaman": "https://nasi-kotak-lahewa-production.up.railway.app/",
       "jaringan": "https://nasi-kotak-lahewa-production.up.railway.app/nasi_kotak_lahewa",
       "contoh": false
@@ -37,6 +39,7 @@ export const REGISTRY = {
         "makanan"
       ],
       "jenis": "Nasi kotak",
+      "jenisEn": "Boxed meals",
       "lokasi": {
         "kecamatan": "Gunungsitoli",
         "kabupaten": "Kota Gunungsitoli",
@@ -46,6 +49,7 @@ export const REGISTRY = {
         "Kota Gunungsitoli"
       ],
       "deskripsi": "Toko contoh untuk demonstrasi: nasi kotak dan katering acara di Kota Gunungsitoli. Data rekaan.",
+      "deskripsiEn": "Sample shop for demonstration: boxed meals and event catering in Gunungsitoli City. Invented data.",
       "halaman": "https://contoh-katering-melati-production.up.railway.app/",
       "jaringan": "https://contoh-katering-melati-production.up.railway.app/contoh_katering_melati",
       "contoh": true
@@ -59,6 +63,7 @@ export const REGISTRY = {
         "makanan"
       ],
       "jenis": "Nasi kotak",
+      "jenisEn": "Boxed meals",
       "lokasi": {
         "kecamatan": "Tuhemberua",
         "kabupaten": "Nias Utara",
@@ -69,6 +74,7 @@ export const REGISTRY = {
         "Kota Gunungsitoli"
       ],
       "deskripsi": "Toko contoh untuk demonstrasi: nasi kotak rumahan dari Tuhemberua untuk Nias Utara dan Gunungsitoli. Data rekaan.",
+      "deskripsiEn": "Sample shop for demonstration: home-style boxed meals from Tuhemberua for North Nias and Gunungsitoli. Invented data.",
       "halaman": "https://contoh-dapur-ina-production.up.railway.app/",
       "jaringan": "https://contoh-dapur-ina-production.up.railway.app/contoh_dapur_ina",
       "contoh": true

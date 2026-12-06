@@ -5,6 +5,7 @@
 // The calling assistant gets back the order code and what was ordered, never the details.
 import { PROFIL } from "../profil.js";
 import { Toko } from "../toko-logic.js";
+import { I18n } from "../i18n.js";
 
 /**
  * The shared order window.
@@ -16,7 +17,7 @@ export class PesanWindow {
    * :return: The action definition.
    */
   static definition() {
-    const toko = new Toko(PROFIL);
+    const toko = new Toko(PROFIL, I18n.current);
     return {
       name: "order_via_whatsapp",
       description: "Prepare a WhatsApp order at this shop for the visitor, in one call, only when the visitor has chosen this shop and asks to order. Use menu ids from get_shop_state and check the shop's rules first. A window opens on this shop's site where the visitor checks the order and types their own name and address, so never ask for them. The visitor then sends the message to the shop in WhatsApp. Returns the order code, the menu, the total and the day, or ok false with the shop's reason, such as the visitor cancelling. No payment is taken.",
@@ -62,12 +63,12 @@ export class PesanWindow {
    * :return: A refusal now, or a promise of the order or the visitor's cancel.
    */
   static order(args, context) {
-    const toko = new Toko(PROFIL);
+    const toko = new Toko(PROFIL, I18n.current);
     const check = toko.checkOrder(args, {perluDataPribadi: false});
     if (!check.ok) {
       return check;
     }
-    let caller = "situs lain";
+    let caller = I18n.t("window.otherSite");
     try {
       caller = new URL(context?.callerOrigin).host;
     } catch {
@@ -99,22 +100,23 @@ export class PesanWindow {
    * :param state: toko, args, check, caller, resolve and done.
    */
   static show(state) {
-    document.title = `Pesan di ${PROFIL.nama}`;
+    document.documentElement.lang = I18n.lang;
+    document.title = I18n.t("window.title", {nama: PROFIL.nama});
     const sheet = document.createElement("link");
     sheet.rel = "stylesheet";
     sheet.href = new URL("../styles.css", import.meta.url).href;
     document.head.append(sheet);
     const header = PesanWindow.el("header", "", "topbar");
-    header.append(PesanWindow.el("span", PROFIL.nama, "brand"), PesanWindow.el("small", "Jendela pesanan"));
+    header.append(PesanWindow.el("span", PROFIL.nama, "brand"), PesanWindow.el("small", I18n.t("window.bar")));
     const main = PesanWindow.el("main");
     const intro = PesanWindow.el("section", "", "hero");
     intro.append(
-      PesanWindow.el("p", "Pesanan dari asisten di situs lain", "eyebrow"),
-      PesanWindow.el("h1", "Periksa pesanan Anda"),
-      PesanWindow.el("p", `Asisten di ${state.caller} meminta toko ini menyiapkan pesanan untuk Anda. Tulis nama dan alamat di sini, bukan di chat. Chat itu hanya menerima kode pesanan, bukan data Anda.`, "agent-note"),
+      PesanWindow.el("p", I18n.t("window.eyebrow"), "eyebrow"),
+      PesanWindow.el("h1", I18n.t("window.heading")),
+      PesanWindow.el("p", I18n.t("window.intro", {caller: state.caller}), "agent-note"),
     );
     if (PROFIL.contoh) {
-      intro.append(PesanWindow.el("p", "Toko contoh: pesan tidak dikirim ke siapa pun.", "sample-note"));
+      intro.append(PesanWindow.el("p", I18n.t("window.sample"), "sample-note"));
     }
     const card = PesanWindow.el("section", "", "card");
     const list = PesanWindow.el("ul", "", "cart-items");
@@ -123,26 +125,26 @@ export class PesanWindow {
       row.append(PesanWindow.el("span", `${line.jumlah} × ${line.nama}`), PesanWindow.el("span", line.subtotal), PesanWindow.el("span"));
       list.append(row);
     }
-    const when = `${state.check.tanggalLabel}${state.check.jam ? `, pukul ${state.check.jam}` : ""}`;
+    const when = `${state.check.tanggalLabel}${state.check.jam ? `, ${I18n.t("shop.at", {jam: state.check.jam})}` : ""}`;
     card.append(
-      PesanWindow.el("h2", "Pesanan"),
+      PesanWindow.el("h2", I18n.t("window.order")),
       list,
-      PesanWindow.el("p", `Total ${state.check.totalTeks} · ${state.check.kotak} kotak`, "total"),
-      PesanWindow.el("p", `Untuk ${when} · ${state.check.cara === "antar" ? `diantar ke ${state.check.wilayah}` : "diambil sendiri"}`),
+      PesanWindow.el("p", `${I18n.t("shop.total")} ${state.check.totalTeks} · ${state.check.kotak} ${I18n.t("shop.boxes")}`, "total"),
+      PesanWindow.el("p", I18n.t("window.when", {when: when, method: state.check.cara === "antar" ? I18n.t("window.deliverTo", {wilayah: state.check.wilayah}) : I18n.t("window.pickup")})),
     );
     const form = PesanWindow.el("form", "", "card");
     form.noValidate = true;
-    form.append(PesanWindow.field("nama", "Nama pemesan", "input", "name"));
+    form.append(PesanWindow.field("nama", I18n.t("shop.name"), "input", "name"));
     if (state.check.cara === "antar") {
-      form.append(PesanWindow.field("alamat", `Alamat antar di ${state.check.wilayah}`, "textarea", "street-address"));
+      form.append(PesanWindow.field("alamat", I18n.t("window.address", {wilayah: state.check.wilayah}), "textarea", "street-address"));
     }
-    form.append(PesanWindow.field("catatan", "Catatan (opsional)", "textarea", "off"));
+    form.append(PesanWindow.field("catatan", I18n.t("shop.note"), "textarea", "off"));
     const error = PesanWindow.el("p", "", "error");
     error.setAttribute("role", "alert");
     error.hidden = true;
-    const send = PesanWindow.el("button", PROFIL.contoh ? "Lihat pesan WhatsApp" : "Buka WhatsApp untuk mengirim");
+    const send = PesanWindow.el("button", I18n.t(PROFIL.contoh ? "window.showMessage" : "window.openWhatsApp"));
     send.type = "submit";
-    const cancel = PesanWindow.el("button", "Batalkan", "link");
+    const cancel = PesanWindow.el("button", I18n.t("window.cancel"), "link");
     cancel.type = "button";
     form.append(error, send, cancel);
     form.addEventListener("submit", (event) => PesanWindow.submit(state, form, error, main, event));
@@ -206,12 +208,12 @@ export class PesanWindow {
       ok: true,
       kode: kode,
       toko: PROFIL.nama,
-      menu: full.lines,
+      menu: full.lines.map(({namaPenjual, ...line}) => line),
       total: full.totalTeks,
-      untuk: `${full.tanggalLabel}${full.jam ? `, pukul ${full.jam}` : ""}`,
-      cara: full.cara === "antar" ? `Diantar ke ${full.wilayah}` : "Diambil sendiri",
+      untuk: `${full.tanggalLabel}${full.jam ? `, ${I18n.t("shop.at", {jam: full.jam})}` : ""}`,
+      cara: full.cara === "antar" ? I18n.t("window.deliverTo", {wilayah: full.wilayah}) : I18n.t("window.pickup"),
     };
-    receipt.whatsapp = "WhatsApp dibuka dengan pesan yang sudah terisi. Pesanan sampai ke penjual setelah pengunjung menekan Kirim di WhatsApp. Penjual akan membalas dengan info transfer.";
+    receipt.whatsapp = "WhatsApp opened with the order message filled in. The order reaches the seller when the visitor presses Send in WhatsApp; the seller replies with transfer details.";
     if (wa.url) {
       state.done = true;
       // Opened from the visitor's click, so the browser normally allows it. With
@@ -219,18 +221,18 @@ export class PesanWindow {
       // the window closes once the action resolves, after the visitor clicks it.
       window.open(wa.url, "_blank", "noopener");
       const box = PesanWindow.el("section", "", "card confirmation");
-      const link = PesanWindow.el("a", "WhatsApp tidak terbuka? Buka di sini", "button whatsapp");
+      const link = PesanWindow.el("a", I18n.t("window.notOpened"), "button whatsapp");
       link.href = wa.url;
       link.target = "_blank";
       link.rel = "noopener";
-      const finish = PesanWindow.el("button", "Selesai, kembali ke chat");
+      const finish = PesanWindow.el("button", I18n.t("window.done"));
       finish.type = "button";
       const done = () => state.resolve(receipt);
       link.addEventListener("click", () => setTimeout(done, 300));
       finish.addEventListener("click", done);
       box.append(
-        PesanWindow.el("h2", `Kode pesanan ${kode}`),
-        PesanWindow.el("p", "WhatsApp sudah dibuka dengan pesan pesanan. Tekan Kirim di WhatsApp agar pesanan sampai ke penjual."),
+        PesanWindow.el("h2", I18n.t("window.codeHeading", {kode: kode})),
+        PesanWindow.el("p", I18n.t("window.opened")),
         link,
         PesanWindow.el("p"),
         finish,
@@ -241,15 +243,16 @@ export class PesanWindow {
     // A sample shop, or no number yet: show the message, and finish on the visitor's click.
     state.done = true;
     const box = PesanWindow.el("section", "", "card confirmation");
-    const finish = PesanWindow.el("button", "Selesai, kembali ke chat");
+    const finish = PesanWindow.el("button", I18n.t("window.done"));
     finish.type = "button";
     finish.addEventListener("click", () => {
       receipt.whatsapp = wa.alasan;
       state.resolve(receipt);
     });
     box.append(
-      PesanWindow.el("h2", `Kode pesanan ${kode}`),
+      PesanWindow.el("h2", I18n.t("window.codeHeading", {kode: kode})),
       PesanWindow.el("p", wa.alasan, "sample-note"),
+      PesanWindow.el("p", I18n.t("shop.messageNote"), "muted"),
       PesanWindow.el("pre", wa.teks, "message"),
       finish,
     );
@@ -267,7 +270,7 @@ export class PesanWindow {
       return;
     }
     state.done = true;
-    main.replaceChildren(PesanWindow.el("p", "Dibatalkan. Tidak ada pesanan yang dibuat.", "card"));
-    state.resolve({ok: false, reason: "Pengunjung membatalkan di jendela pesanan toko. Tidak ada pesanan."});
+    main.replaceChildren(PesanWindow.el("p", I18n.t("window.cancelled"), "card"));
+    state.resolve({ok: false, reason: "The visitor cancelled in the shop's order window. No order was made."});
   }
 }

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Agen belanja terbuka: satu permintaan, banyak toko kecil. Agen ini bertanya langsung ke agen milik tiap toko, membandingkan penawaran, lalu Anda memesan lewat WhatsApp.">
-    <title>Agen Belanja · Pasar Agen</title>
+    <meta name="description" content="Agen belanja terbuka: satu permintaan, banyak toko kecil. An open shopping agent that asks each small shop's own agent, compares offers, and lets you order through WhatsApp.">
+    <title>Agen Belanja Pasar Agen · Pasar Agen Shopping Agent</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="belanja.js"></script>
@@ -12,27 +12,30 @@
   </head>
   <body>
     <header class="topbar">
-      <span class="brand">Pasar Agen · Agen Belanja</span>
-      <nav aria-label="Navigasi utama"><a href="#asisten">Mulai</a><a href="#penawaran">Penawaran</a><a href="#cara">Cara kerja</a></nav>
+      <span class="brand" data-i18n="buyer.brand">Pasar Agen · Agen Belanja</span>
+      <nav data-i18n-attr="aria-label:nav.main" aria-label="Navigasi utama"><a href="#asisten" data-i18n="nav.start">Mulai</a><a href="#penawaran" data-i18n="nav.offers">Penawaran</a><a href="#cara" data-i18n="nav.how">Cara kerja</a></nav>
+      <div id="lang-toggle" class="lang-toggle"></div>
     </header>
     <main>
       <section class="hero" aria-labelledby="title">
-        <p class="eyebrow">Satu permintaan, banyak toko kecil</p>
-        <h1 id="title">Agen belanja yang bertanya langsung ke agen milik toko</h1>
-        <p>Tulis kebutuhan Anda. Agen ini mencari toko di <a id="index-link" href="#">indeks terbuka</a>, lalu bertanya ke agen milik tiap toko. Setiap toko menjawab sendiri tentang menu, harga dan aturannya. Anda membandingkan, memilih, lalu memesan langsung ke penjual lewat WhatsApp. Tidak ada komisi dan tidak ada peringkat berbayar.</p>
-        <p class="agent-note">Sebelum menghubungi toko mana pun, Anda dimintai izin. Nama, alamat dan nomor Anda tidak pernah dikirim ke agen toko: Anda sendiri yang mengetiknya di jendela toko saat memesan.</p>
+        <p class="eyebrow" data-i18n="buyer.eyebrow">Satu permintaan, banyak toko kecil</p>
+        <h1 id="title" data-i18n="buyer.title">Agen belanja yang bertanya langsung ke agen milik toko</h1>
+        <p data-i18n="buyer.intro">Tulis kebutuhan Anda. Agen ini mencari toko di indeks terbuka, lalu bertanya ke agen milik tiap toko. Setiap toko menjawab sendiri tentang menu, harga dan aturannya. Anda membandingkan, memilih, lalu memesan langsung ke penjual lewat WhatsApp. Tidak ada komisi dan tidak ada peringkat berbayar.</p>
+        <p><a id="index-link" href="#" data-i18n="buyer.indexLink">Buka indeks terbuka</a></p>
+        <p class="agent-note" data-i18n="buyer.privacy">Sebelum menghubungi toko mana pun, Anda dimintai izin. Nama, alamat dan nomor Anda tidak pernah dikirim ke agen toko: Anda sendiri yang mengetiknya di jendela toko saat memesan.</p>
       </section>
 
       <section id="asisten" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Mau beli apa?</h2>
-        <p class="assistant-note">Pesan Anda dan jawaban toko dikirim ke penyedia AI yang Anda pilih di pengaturan di bawah. Panggilan ke agen toko memakai kunci API Anda, setelah Anda mengizinkannya.</p>
+        <h2 id="assistant-heading" data-i18n="buyer.ask">Mau beli apa?</h2>
+        <p class="try" data-i18n="buyer.try">Coba tulis: "Saya butuh 50 nasi kotak untuk rapat Kamis depan jam 12, antar ke Gunungsitoli. Bandingkan tokonya."</p>
+        <p class="assistant-note" data-i18n="buyer.askNote">Pesan Anda dan jawaban toko dikirim ke model AI yang tertera di pengaturan di bawah. Panggilan ke agen toko memakai model yang sama, setelah Anda mengizinkannya.</p>
         <p id="assistant-status" role="status">Menyiapkan asisten… Jika pesan ini tidak berubah, asisten gagal dimuat.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
             <details class="assistant-settings">
-              <summary>⚙ Pengaturan model AI</summary>
+              <summary data-i18n="assistant.settings">⚙ Pengaturan model AI</summary>
               <div data-ns-slot="settings"></div>
             </details>
           </div>
@@ -41,34 +44,34 @@
       </section>
 
       <section id="penawaran" class="card" aria-labelledby="offers-heading">
-        <h2 id="offers-heading">Penawaran toko</h2>
+        <h2 id="offers-heading" data-i18n="buyer.offers">Penawaran toko</h2>
         <p id="offers-request" class="muted"></p>
-        <p id="offers-empty" class="muted">Belum ada penawaran. Minta agen membandingkan toko, dan jawaban tiap toko muncul di sini.</p>
-        <div style="overflow-x: auto;">
+        <p id="offers-empty" class="muted" data-i18n="buyer.noOffers">Belum ada penawaran. Minta agen membandingkan toko, dan jawaban tiap toko muncul di sini.</p>
+        <div class="table-scroll">
           <table id="offers-table" class="compare" hidden>
-            <thead><tr><th>Toko</th><th>Menu</th><th>Harga/kotak</th><th>Perkiraan total</th><th>Tanggal</th><th>Syarat</th><th>Antar</th></tr></thead>
+            <thead><tr><th data-i18n="buyer.col.shop">Toko</th><th data-i18n="buyer.col.menu">Menu</th><th data-i18n="buyer.col.price">Harga/kotak</th><th data-i18n="buyer.col.total">Perkiraan total</th><th data-i18n="buyer.col.date">Tanggal</th><th data-i18n="buyer.col.terms">Syarat</th><th data-i18n="buyer.col.delivery">Antar</th></tr></thead>
             <tbody id="offers-body"></tbody>
           </table>
         </div>
-        <p><button id="clear-offers" type="button" class="link">Kosongkan tabel</button></p>
+        <p><button id="clear-offers" type="button" class="link" data-i18n="buyer.clear">Kosongkan tabel</button></p>
       </section>
 
       <section id="cara" class="card" aria-labelledby="how-heading">
-        <h2 id="how-heading">Cara kerja</h2>
+        <h2 id="how-heading" data-i18n="buyer.how">Cara kerja</h2>
         <ol class="steps">
-          <li>Agen mencari toko yang cocok di indeks terbuka. Indeks hanya mencatat alamat, tidak menjual peringkat.</li>
-          <li>Dengan izin Anda, agen bertanya ke agen milik tiap toko. Toko menjawab dari datanya sendiri, di browser Anda, dengan kunci AI Anda.</li>
-          <li>Penawaran muncul berdampingan di halaman ini. Fakta yang tidak disebut toko ditulis "tidak disebut".</li>
-          <li>Anda memilih toko. Jendela toko itu terbuka, Anda mengetik nama dan alamat di sana, dan pesanan terkirim lewat WhatsApp Anda sendiri.</li>
+          <li data-i18n="buyer.step1">Agen mencari toko yang cocok di indeks terbuka. Indeks hanya mencatat alamat, tidak menjual peringkat.</li>
+          <li data-i18n="buyer.step2">Dengan izin Anda, agen bertanya ke agen milik tiap toko. Toko menjawab dari datanya sendiri, di browser Anda.</li>
+          <li data-i18n="buyer.step3">Penawaran muncul berdampingan di halaman ini. Fakta yang tidak disebut toko ditulis "tidak disebut".</li>
+          <li data-i18n="buyer.step4">Anda memilih toko. Jendela toko itu terbuka, Anda mengetik nama dan alamat di sana, dan pesanan terkirim lewat WhatsApp Anda sendiri.</li>
         </ol>
-        <h3>Toko yang bisa ditanya agen ini</h3>
+        <h3 data-i18n="buyer.partners">Toko yang bisa ditanya agen ini</h3>
         <ul id="partners"></ul>
       </section>
     </main>
     <footer>
-      <p>Pasar Agen · Agen belanja terbuka</p>
+      <p data-i18n="footer.buyer">Pasar Agen · Agen belanja terbuka</p>
       <p class="credit">Pasar Agen © 2026 <strong>Bill Van Ricardo Zalukhu</strong> <span aria-hidden="true">·</span> <a href="https://github.com/bills1912" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true" width="14" height="14" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> github.com/bills1912</a></p>
-      <p>Kode sumber terbuka di bawah <a href="https://github.com/bills1912/market-open-agentic-web/blob/main/LICENSE">Lisensi Apache 2.0</a> · <a href="https://github.com/bills1912/market-open-agentic-web">Lihat kode di GitHub</a></p>
+      <p><span data-i18n="footer.license.pre">Kode sumber terbuka di bawah</span> <a href="https://github.com/bills1912/market-open-agentic-web/blob/main/LICENSE" data-i18n="footer.license.link">Lisensi Apache 2.0</a> · <a href="https://github.com/bills1912/market-open-agentic-web" data-i18n="footer.code">Lihat kode di GitHub</a></p>
     </footer>
   </body>
 </html>

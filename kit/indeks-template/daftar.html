@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Daftarkan usaha kecil Anda ke Pasar Agen tanpa coding. List your small business on Pasar Agen, no coding needed.">
+    <title>Daftar · Join · Pasar Agen</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="daftar.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand" data-i18n="index.brand">Pasar Agen · Indeks Terbuka</span>
+      <nav data-i18n-attr="aria-label:nav.main" aria-label="Navigasi utama"><a href="./" data-i18n="join.back">Kembali ke indeks</a></nav>
+      <div id="lang-toggle" class="lang-toggle"></div>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title" data-i18n="join.title">Daftarkan usaha Anda</h1>
+        <p data-i18n="join.intro">Isi formulir ini sekali. Hasilnya profil usaha dalam format Pasar Agen, yang dipakai generator untuk membuat situs toko dan agen AI Anda sendiri. Tidak perlu bisa coding.</p>
+        <p class="sample-note" data-i18n="join.privacyNote">Semua yang Anda isi di sini akan tampil publik di situs toko Anda, termasuk nomor WhatsApp. Jangan isi nomor rekening.</p>
+      </section>
+
+      <form id="join-form" class="card join-form" novalidate>
+        <fieldset>
+          <legend data-i18n="join.business">Tentang usaha</legend>
+          <div class="grid2">
+            <div><label for="j-nama" data-i18n="join.name">Nama usaha</label><input id="j-nama" name="nama" maxlength="80" required></div>
+            <div><label for="j-kategori" data-i18n="join.kind">Jenis usaha</label><input id="j-kategori" name="kategori" maxlength="60" data-i18n-attr="placeholder:join.kindPh" required></div>
+          </div>
+          <label for="j-deskripsi" data-i18n="join.description">Deskripsi singkat</label>
+          <textarea id="j-deskripsi" name="deskripsi" rows="2" maxlength="300" required></textarea>
+          <div class="grid2">
+            <div><label for="j-kecamatan" data-i18n="join.district">Kecamatan</label><input id="j-kecamatan" name="kecamatan" maxlength="60" required></div>
+            <div><label for="j-kabupaten" data-i18n="join.regency">Kabupaten/kota</label><input id="j-kabupaten" name="kabupaten" maxlength="60" required></div>
+            <div><label for="j-provinsi" data-i18n="join.province">Provinsi</label><input id="j-provinsi" name="provinsi" maxlength="60" required></div>
+            <div>
+              <label for="j-whatsapp" data-i18n="join.whatsapp">Nomor WhatsApp untuk pesanan</label>
+              <input id="j-whatsapp" name="whatsapp" inputmode="numeric" maxlength="20" placeholder="6281234567890" aria-describedby="j-whatsapp-hint" required>
+              <p id="j-whatsapp-hint" class="hint" data-i18n="join.whatsappHint">Format internasional, misalnya 6281234567890.</p>
+            </div>
+            <div><label for="j-buka" data-i18n="join.open">Jam buka</label><input id="j-buka" name="buka" type="time" required></div>
+            <div><label for="j-tutup" data-i18n="join.close">Jam tutup (opsional)</label><input id="j-tutup" name="tutup" type="time"></div>
+          </div>
+          <label for="j-wilayah" data-i18n="join.areas">Wilayah antar (pisahkan dengan koma)</label>
+          <input id="j-wilayah" name="wilayah" maxlength="200" placeholder="Nias Utara, Kota Gunungsitoli" required>
+          <label for="j-pembayaran" data-i18n="join.payment">Cara bayar (pisahkan dengan koma)</label>
+          <input id="j-pembayaran" name="pembayaran" maxlength="200" data-i18n-attr="placeholder:join.paymentPh" required>
+          <label class="check"><input id="j-ambil" name="ambil" type="checkbox"> <span data-i18n="join.pickup">Pembeli bisa mengambil sendiri</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="join.menu">Menu dan harga</legend>
+          <div id="menu-entries"></div>
+          <button id="add-item" type="button" class="secondary" data-i18n="join.addItem">Tambah menu</button>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="join.rules">Aturan pesanan (opsional)</legend>
+          <div class="grid2">
+            <div><label for="j-minimal" data-i18n="join.minimum">Minimal pesan (kotak)</label><input id="j-minimal" name="minimal" type="number" min="1" step="1"></div>
+            <div><label for="j-lead" data-i18n="join.lead">Pesan paling lambat (hari sebelumnya)</label><input id="j-lead" name="lead" type="number" min="1" step="1"></div>
+          </div>
+          <label for="j-ongkir" data-i18n="join.fee">Ongkos kirim</label>
+          <input id="j-ongkir" name="ongkir" maxlength="200">
+        </fieldset>
+
+        <p id="join-error" class="error" role="alert" hidden></p>
+        <button type="submit" data-i18n="join.make">Buat profil</button>
+      </form>
+
+      <section id="join-result" class="card" aria-labelledby="result-heading" tabindex="-1" hidden>
+        <h2 id="result-heading" data-i18n="join.result">Profil Anda</h2>
+        <p data-i18n="join.resultNote">Kirim profil ini lewat tombol di bawah. Setelah diperiksa, toko Anda dibangun dan dimasukkan ke indeks.</p>
+        <pre id="join-json" class="message"></pre>
+        <div class="actions-row">
+          <a id="join-submit" class="button" target="_blank" rel="noopener" data-i18n="join.submit">Kirim lewat GitHub</a>
+          <a id="join-download" class="button secondary" data-i18n="join.download">Unduh profil (JSON)</a>
+          <button id="join-copy" type="button" class="secondary" data-i18n="join.copy">Salin</button>
+        </div>
+        <p id="join-copied" class="muted" role="status"></p>
+      </section>
+    </main>
+    <footer>
+      <p data-i18n="footer.index">Pasar Agen · Indeks terbuka</p>
+      {{KREDIT}}
+      <p><span data-i18n="footer.license.pre">Kode sumber terbuka di bawah</span> <a href="{{REPO}}/blob/main/LICENSE" data-i18n="footer.license.link">Lisensi Apache 2.0</a> · <a href="{{REPO}}" data-i18n="footer.code">Lihat kode di GitHub</a></p>
+    </footer>
+    <template id="menu-template">
+      <div class="menu-entry">
+        <div class="grid2">
+          <div><label data-field="nama" data-i18n-label="join.itemName"></label><input data-field="nama" maxlength="80"></div>
+          <div><label data-field="porsi" data-i18n-label="join.itemPortion"></label><input data-field="porsi" maxlength="40" placeholder="1 kotak"></div>
+          <div><label data-field="harga" data-i18n-label="join.itemPrice"></label><input data-field="harga" type="number" min="1" step="1" placeholder="35000"></div>
+          <div><label data-field="isi" data-i18n-label="join.itemContents"></label><input data-field="isi" maxlength="200"></div>
+        </div>
+        <button type="button" class="link" data-remove></button>
+      </div>
+    </template>
+  </body>
+</html>

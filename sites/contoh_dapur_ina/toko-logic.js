@@ -3,18 +3,103 @@
 // generator writes from the shop owner's profile. Nothing here is specific to one shop.
 //
 // Operations refuse bad input by returning {ok: false, reason, field} and change nothing.
+// Reasons and facts follow the page's language (Indonesian or English). The WhatsApp
+// message to the seller is always in Indonesian, the seller's language.
+
+/**
+ * The rules' messages in each language. {name} marks a value filled in.
+ */
+const MESSAGES = {
+  id: {
+    noItems: "Belum ada menu yang dipilih.",
+    unknownItem: "Menu \"{id}\" tidak ada di toko ini.",
+    onceEach: "Setiap menu cukup ditulis sekali.",
+    qtyRange: "Jumlah setiap menu harus angka bulat 1 sampai 1000.",
+    minOrder: "Pesanan minimal {min} kotak. Sekarang {total} kotak.",
+    dateFormat: "Tanggal harus berbentuk YYYY-MM-DD, misalnya 2026-12-10.",
+    datePast: "Tanggal {date} sudah lewat. Hari ini {today}.",
+    leadTime: "Pesanan harus masuk paling lambat {lead} hari sebelumnya. Tanggal paling cepat: {earliest}.",
+    timeFormat: "Jam harus berbentuk HH:MM, misalnya 12:00.",
+    opensAt: "Toko mulai buka pukul {time}.",
+    closesAt: "Toko tutup pukul {time}.",
+    chooseMethod: "Pilih diantar atau diambil sendiri.",
+    noPickup: "Toko ini belum mencantumkan layanan ambil sendiri. Pilih diantar.",
+    areas: "Toko ini mengantar ke: {areas}.",
+    name: "Tulis nama pemesan (2–80 huruf).",
+    address: "Tulis alamat antar yang jelas (5–300 huruf).",
+    notStated: "Belum dicantumkan; tanyakan ke penjual lewat WhatsApp setelah memesan.",
+    hours: "Buka mulai {open}; jam tutup belum dicantumkan.",
+    minOrderValue: "{n} kotak per pesanan",
+    leadValue: "{n} hari sebelum tanggal acara",
+    howToOrder: "Pesanan dikirim ke penjual lewat WhatsApp. Penjual membalas untuk memastikan pesanan dan memberi nomor rekening untuk transfer. Situs ini tidak menerima pembayaran.",
+    contents: "Isi menu belum dicantumkan",
+  },
+  en: {
+    noItems: "No menu item is chosen yet.",
+    unknownItem: "This shop has no menu item \"{id}\".",
+    onceEach: "List each menu item once.",
+    qtyRange: "Each quantity must be a whole number from 1 to 1000.",
+    minOrder: "The minimum order is {min} boxes. This order has {total}.",
+    dateFormat: "Write the date as YYYY-MM-DD, such as 2026-12-10.",
+    datePast: "{date} has already passed. Today is {today}.",
+    leadTime: "Orders must come in at least {lead} days ahead. The earliest date is {earliest}.",
+    timeFormat: "Write the time as HH:MM, such as 12:00.",
+    opensAt: "The shop opens at {time}.",
+    closesAt: "The shop closes at {time}.",
+    chooseMethod: "Choose delivery or pickup.",
+    noPickup: "This shop has not listed pickup. Choose delivery.",
+    areas: "This shop delivers to: {areas}.",
+    name: "Write the name for the order (2–80 letters).",
+    address: "Write a clear delivery address (5–300 letters).",
+    notStated: "Not stated; ask the seller on WhatsApp after ordering.",
+    hours: "Opens from {open}; closing time not stated.",
+    minOrderValue: "{n} boxes per order",
+    leadValue: "{n} days before the event",
+    howToOrder: "Orders go to the seller through WhatsApp. The seller replies to confirm the order and gives bank details for a transfer. This site takes no payment.",
+    contents: "Contents not listed",
+  },
+};
 
 /**
  * The shop: its menu, its facts and the checks an order must pass.
  */
 export class Toko {
   /**
-   * Keep the shop's profile.
+   * Keep the shop's profile and how to find the current language.
    *
    * :param profil: The profile object from profil.js.
+   * :param lang: A function that gives "id" or "en"; Indonesian by default.
    */
-  constructor(profil) {
+  constructor(profil, lang = () => "id") {
     this.profil = profil;
+    this.lang = lang;
+  }
+
+  /**
+   * Give one message in the current language, with its values filled in.
+   *
+   * :param key: The message key.
+   * :param values: The values for its {name} marks.
+   * :return: The message.
+   */
+  msg(key, values = {}) {
+    const table = MESSAGES[this.lang()] || MESSAGES.id;
+    return (table[key] || MESSAGES.id[key]).replace(/\{(\w+)\}/g, (all, name) => String(values[name] ?? all));
+  }
+
+  /**
+   * Give a profile field in the current language: its English twin (field + "En")
+   * when the page is in English and the owner wrote one, otherwise the field itself.
+   *
+   * :param object: The profile or a menu item.
+   * :param field: The field name.
+   * :return: The value.
+   */
+  loc(object, field) {
+    if (this.lang() === "en" && object[`${field}En`]) {
+      return object[`${field}En`];
+    }
+    return object[field];
   }
 
   /**
@@ -52,22 +137,24 @@ export class Toko {
     const tanggal = `${parts.year}-${parts.month}-${parts.day}`;
     return {
       tanggal: tanggal,
-      label: Toko.labelTanggal(tanggal),
+      label: Toko.labelTanggal(tanggal, this.lang()),
       jam: `${parts.hour}:${parts.minute}`,
       zonaWaktu: zone,
     };
   }
 
   /**
-   * Give a date with its Indonesian weekday, such as "Kamis, 10 Desember 2026".
+   * Give a date with its weekday, such as "Kamis, 10 Desember 2026" or
+   * "Thursday, 10 December 2026".
    *
    * :param tanggal: The date as YYYY-MM-DD.
+   * :param lang: "id" or "en"; Indonesian by default.
    * :return: The readable date.
    */
-  static labelTanggal(tanggal) {
+  static labelTanggal(tanggal, lang = "id") {
     const [year, month, day] = tanggal.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1, day, 12));
-    return new Intl.DateTimeFormat("id-ID", {
+    return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
       timeZone: "UTC",
       weekday: "long",
       day: "numeric",
@@ -106,7 +193,8 @@ export class Toko {
   }
 
   /**
-   * Give the menu as plain data, with prices as the page shows them.
+   * Give the menu as plain data, in the current language, with prices as the page shows
+   * them.
    *
    * :return: One entry per item.
    */
@@ -115,9 +203,9 @@ export class Toko {
     for (const item of this.profil.menu) {
       menu.push({
         id: item.id,
-        nama: item.nama,
-        porsi: item.porsi,
-        isi: item.isi || "Isi menu belum dicantumkan",
+        nama: this.loc(item, "nama"),
+        porsi: this.loc(item, "porsi"),
+        isi: this.loc(item, "isi") || this.msg("contents"),
         harga: Toko.rupiah(item.harga),
         hargaAngka: item.harga,
       });
@@ -135,21 +223,21 @@ export class Toko {
   fakta() {
     const p = this.profil;
     const aturan = p.aturan || {};
-    const belum = "Belum dicantumkan; tanyakan ke penjual lewat WhatsApp setelah memesan.";
+    const belum = this.msg("notStated");
     return {
       nama: p.nama,
-      jenisUsaha: p.kategori,
-      deskripsi: p.deskripsi,
+      jenisUsaha: this.loc(p, "kategori"),
+      deskripsi: this.loc(p, "deskripsi"),
       lokasi: `${p.lokasi.kecamatan}, ${p.lokasi.kabupaten}, ${p.lokasi.provinsi}`,
-      jamBuka: p.jamBuka.tutup ? `${p.jamBuka.buka}–${p.jamBuka.tutup}` : `Buka mulai ${p.jamBuka.buka}; jam tutup belum dicantumkan.`,
+      jamBuka: p.jamBuka.tutup ? `${p.jamBuka.buka}–${p.jamBuka.tutup}` : this.msg("hours", {open: p.jamBuka.buka}),
       wilayahAntar: p.wilayahAntar,
       bisaDiambilSendiri: Boolean(p.bisaDiambil),
-      pembayaran: p.pembayaran,
-      catatanHarga: p.catatanHarga || null,
-      minimalPesan: aturan.minimalPesan ? `${aturan.minimalPesan} kotak per pesanan` : belum,
-      pesanPalingLambat: aturan.pesanHariSebelumnya ? `${aturan.pesanHariSebelumnya} hari sebelum tanggal acara` : belum,
-      ongkosKirim: aturan.ongkir || belum,
-      caraPesan: "Pesanan dikirim ke penjual lewat WhatsApp. Penjual membalas untuk memastikan pesanan dan memberi nomor rekening untuk transfer. Situs ini tidak menerima pembayaran.",
+      pembayaran: this.loc(p, "pembayaran"),
+      catatanHarga: this.loc(p, "catatanHarga") || null,
+      minimalPesan: aturan.minimalPesan ? this.msg("minOrderValue", {n: aturan.minimalPesan}) : belum,
+      pesanPalingLambat: aturan.pesanHariSebelumnya ? this.msg("leadValue", {n: aturan.pesanHariSebelumnya}) : belum,
+      ongkosKirim: this.loc(aturan, "ongkir") || belum,
+      caraPesan: this.msg("howToOrder"),
       contoh: Boolean(p.contoh),
     };
   }
@@ -162,32 +250,33 @@ export class Toko {
    */
   checkLines(items) {
     if (!Array.isArray(items) || items.length === 0) {
-      return {ok: false, reason: "Belum ada menu yang dipilih.", field: "items"};
+      return {ok: false, reason: this.msg("noItems"), field: "items"};
     }
     let total = 0;
     const seen = new Set();
     for (const line of items) {
       if (!this.item(line.id)) {
-        return {ok: false, reason: `Menu "${line.id}" tidak ada di toko ini.`, field: "items"};
+        return {ok: false, reason: this.msg("unknownItem", {id: line.id}), field: "items"};
       }
       if (seen.has(line.id)) {
-        return {ok: false, reason: "Setiap menu cukup ditulis sekali.", field: "items"};
+        return {ok: false, reason: this.msg("onceEach"), field: "items"};
       }
       seen.add(line.id);
       if (!Number.isInteger(line.jumlah) || line.jumlah < 1 || line.jumlah > 1000) {
-        return {ok: false, reason: "Jumlah setiap menu harus angka bulat 1 sampai 1000.", field: "items"};
+        return {ok: false, reason: this.msg("qtyRange"), field: "items"};
       }
       total += line.jumlah;
     }
     const minimum = (this.profil.aturan || {}).minimalPesan;
     if (minimum && total < minimum) {
-      return {ok: false, reason: `Pesanan minimal ${minimum} kotak. Sekarang ${total} kotak.`, field: "items"};
+      return {ok: false, reason: this.msg("minOrder", {min: minimum, total: total}), field: "items"};
     }
     return null;
   }
 
   /**
-   * Give the lines with names, prices and the total.
+   * Give the lines with names, prices and the total. Each line keeps the seller's
+   * Indonesian name too, for the WhatsApp message.
    *
    * :param items: Lines that passed checkLines.
    * :return: The priced lines, the total in rupiah and the number of boxes.
@@ -203,7 +292,8 @@ export class Toko {
       kotak += line.jumlah;
       lines.push({
         id: item.id,
-        nama: item.nama,
+        nama: this.loc(item, "nama"),
+        namaPenjual: item.nama,
         jumlah: line.jumlah,
         hargaSatuan: Toko.rupiah(item.harga),
         subtotal: Toko.rupiah(subtotal),
@@ -228,53 +318,54 @@ export class Toko {
     if (lines !== null) {
       return lines;
     }
+    const lang = this.lang();
     const today = this.hariIni(now);
     const tanggal = String(order.tanggal || "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || Number.isNaN(Date.parse(`${tanggal}T00:00:00Z`))
         || new Date(`${tanggal}T00:00:00Z`).toISOString().slice(0, 10) !== tanggal) {
-      return {ok: false, reason: "Tanggal harus berbentuk YYYY-MM-DD, misalnya 2026-12-10.", field: "tanggal"};
+      return {ok: false, reason: this.msg("dateFormat"), field: "tanggal"};
     }
     if (tanggal < today.tanggal) {
-      return {ok: false, reason: `Tanggal ${Toko.labelTanggal(tanggal)} sudah lewat. Hari ini ${today.label}.`, field: "tanggal"};
+      return {ok: false, reason: this.msg("datePast", {date: Toko.labelTanggal(tanggal, lang), today: today.label}), field: "tanggal"};
     }
     const lead = (this.profil.aturan || {}).pesanHariSebelumnya;
     if (lead) {
       const earliest = Toko.addDays(today.tanggal, lead);
       if (tanggal < earliest) {
-        return {ok: false, reason: `Pesanan harus masuk paling lambat ${lead} hari sebelumnya. Tanggal paling cepat: ${Toko.labelTanggal(earliest)}.`, field: "tanggal"};
+        return {ok: false, reason: this.msg("leadTime", {lead: lead, earliest: Toko.labelTanggal(earliest, lang)}), field: "tanggal"};
       }
     }
     const jam = String(order.jam || "").trim();
     if (jam) {
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(jam)) {
-        return {ok: false, reason: "Jam harus berbentuk HH:MM, misalnya 12:00.", field: "jam"};
+        return {ok: false, reason: this.msg("timeFormat"), field: "jam"};
       }
       if (jam < this.profil.jamBuka.buka) {
-        return {ok: false, reason: `Toko mulai buka pukul ${this.profil.jamBuka.buka}.`, field: "jam"};
+        return {ok: false, reason: this.msg("opensAt", {time: this.profil.jamBuka.buka}), field: "jam"};
       }
       if (this.profil.jamBuka.tutup && jam > this.profil.jamBuka.tutup) {
-        return {ok: false, reason: `Toko tutup pukul ${this.profil.jamBuka.tutup}.`, field: "jam"};
+        return {ok: false, reason: this.msg("closesAt", {time: this.profil.jamBuka.tutup}), field: "jam"};
       }
     }
     const cara = order.cara;
     if (cara !== "antar" && cara !== "ambil") {
-      return {ok: false, reason: "Pilih diantar atau diambil sendiri.", field: "cara"};
+      return {ok: false, reason: this.msg("chooseMethod"), field: "cara"};
     }
     if (cara === "ambil" && !this.profil.bisaDiambil) {
-      return {ok: false, reason: "Toko ini belum mencantumkan layanan ambil sendiri. Pilih diantar.", field: "cara"};
+      return {ok: false, reason: this.msg("noPickup"), field: "cara"};
     }
     let wilayah = "";
     if (cara === "antar") {
       wilayah = String(order.wilayah || "").trim();
       if (!this.profil.wilayahAntar.includes(wilayah)) {
-        return {ok: false, reason: `Toko ini mengantar ke: ${this.profil.wilayahAntar.join(", ")}.`, field: "wilayah"};
+        return {ok: false, reason: this.msg("areas", {areas: this.profil.wilayahAntar.join(", ")}), field: "wilayah"};
       }
     }
     const summary = {
       ok: true,
       ...this.priced(order.items),
       tanggal: tanggal,
-      tanggalLabel: Toko.labelTanggal(tanggal),
+      tanggalLabel: Toko.labelTanggal(tanggal, lang),
       jam: jam,
       cara: cara,
       wilayah: wilayah,
@@ -283,11 +374,11 @@ export class Toko {
     if (options.perluDataPribadi) {
       const nama = String(order.nama || "").trim();
       if (nama.length < 2 || nama.length > 80) {
-        return {ok: false, reason: "Tulis nama pemesan (2–80 huruf).", field: "nama"};
+        return {ok: false, reason: this.msg("name"), field: "nama"};
       }
       const alamat = String(order.alamat || "").trim();
       if (cara === "antar" && (alamat.length < 5 || alamat.length > 300)) {
-        return {ok: false, reason: "Tulis alamat antar yang jelas (5–300 huruf).", field: "alamat"};
+        return {ok: false, reason: this.msg("address"), field: "alamat"};
       }
       summary.nama = nama;
       summary.alamat = alamat;
@@ -325,23 +416,24 @@ export class Toko {
   }
 
   /**
-   * Write the WhatsApp message for a checked order, and the wa.me link that opens it.
-   * For a sample shop, or before the owner fills in a number, there is no link: the
-   * message is only shown.
+   * Write the WhatsApp message for a checked order, always in Indonesian for the seller,
+   * and the wa.me link that opens it. For a sample shop, or before the owner fills in a
+   * number, there is no link: the message is only shown.
    *
    * :param summary: A passed checkOrder summary, with nama and alamat.
    * :param kode: The order code.
-   * :return: The message text, the link or null, and why there is no link.
+   * :return: The message text, the link or null, and why there is no link (in the page's
+   *   language).
    */
   pesanWhatsApp(summary, kode) {
     const rows = [
       `Halo ${this.profil.nama}, saya mau pesan (kode ${kode}):`,
     ];
     for (const line of summary.lines) {
-      rows.push(`- ${line.jumlah} × ${line.nama} @ ${line.hargaSatuan} = ${line.subtotal}`);
+      rows.push(`- ${line.jumlah} × ${line.namaPenjual || line.nama} @ ${line.hargaSatuan} = ${line.subtotal}`);
     }
     rows.push(`Total: ${summary.totalTeks} (${summary.kotak} kotak)`);
-    rows.push(`Untuk: ${summary.tanggalLabel}${summary.jam ? `, pukul ${summary.jam}` : ""}`);
+    rows.push(`Untuk: ${Toko.labelTanggal(summary.tanggal, "id")}${summary.jam ? `, pukul ${summary.jam}` : ""}`);
     rows.push(summary.cara === "antar" ? `Diantar ke: ${summary.alamat} (${summary.wilayah})` : "Diambil sendiri");
     rows.push(`Nama: ${summary.nama}`);
     if (summary.catatan) {
@@ -350,12 +442,13 @@ export class Toko {
     rows.push("Mohon konfirmasi dan info rekening untuk transfer. Terima kasih.");
     const teks = rows.join("\n");
     const nomor = String(this.profil.whatsapp || "").replace(/\D/g, "");
+    const en = this.lang() === "en";
     let url = null;
     let alasan = "";
     if (this.profil.contoh) {
-      alasan = "Ini toko contoh, jadi pesan tidak dikirim ke siapa pun.";
+      alasan = en ? "This is a sample shop, so the message is not sent to anyone." : "Ini toko contoh, jadi pesan tidak dikirim ke siapa pun.";
     } else if (!/^62\d{8,13}$/.test(nomor)) {
-      alasan = "Nomor WhatsApp toko belum diisi, jadi pesan belum bisa dikirim.";
+      alasan = en ? "The shop's WhatsApp number is not filled in yet, so the message cannot be sent." : "Nomor WhatsApp toko belum diisi, jadi pesan belum bisa dikirim.";
     } else {
       url = `https://wa.me/${nomor}?text=${encodeURIComponent(teks)}`;
     }

@@ -13,83 +13,85 @@
   <body>
     <header class="topbar">
       <span class="brand" id="brand">{{NAMA}}</span>
-      <nav aria-label="Navigasi utama"><a href="#menu">Menu</a><a href="#pesan">Pesan</a><a href="#info">Info</a><a href="#asisten">Tanya</a></nav>
+      <nav data-i18n-attr="aria-label:nav.main" aria-label="Navigasi utama"><a href="#menu" data-i18n="nav.menu">Menu</a><a href="#pesan" data-i18n="nav.order">Pesan</a><a href="#info" data-i18n="nav.info">Info</a><a href="#asisten" data-i18n="nav.ask">Tanya</a></nav>
+      <div id="lang-toggle" class="lang-toggle"></div>
     </header>
     <main>
       <section class="hero" aria-labelledby="shop-name">
         <p class="eyebrow" id="shop-kind">{{KATEGORI}} · {{LOKASI}}</p>
         <h1 id="shop-name">{{NAMA}}</h1>
         <p id="shop-description">{{DESKRIPSI}}</p>
-        <p id="sample-note" class="sample-note" hidden>Toko contoh untuk demonstrasi. Datanya rekaan, dan pesanan tidak dikirim ke siapa pun.</p>
-        <p class="agent-note">Toko ini punya agen AI sendiri. Agen belanja dari situs lain bisa bertanya menu dan harga di sini, lalu Anda yang memutuskan pesanan.</p>
+        <p id="sample-note" class="sample-note" data-i18n="shop.sample" hidden>Toko contoh untuk demonstrasi. Datanya rekaan, dan pesanan tidak dikirim ke siapa pun.</p>
+        <p class="agent-note" data-i18n="shop.agentNote">Toko ini punya agen AI sendiri. Agen belanja dari situs lain bisa bertanya menu dan harga di sini, lalu Anda yang memutuskan pesanan.</p>
       </section>
 
       <div class="layout">
         <section id="menu" aria-labelledby="menu-heading">
-          <h2 id="menu-heading">Menu</h2>
+          <h2 id="menu-heading" data-i18n="shop.menu">Menu</h2>
           <p id="price-note" class="muted"></p>
           <div id="menu-items" class="menu-items"></div>
-          <noscript>Aktifkan JavaScript untuk melihat menu dan memesan.</noscript>
+          <noscript>Aktifkan JavaScript untuk melihat menu dan memesan. / Turn on JavaScript to see the menu and order.</noscript>
         </section>
 
         <section id="pesan" class="card" aria-labelledby="cart-heading">
-          <h2 id="cart-heading">Pesanan Anda</h2>
-          <p id="empty-cart">Keranjang masih kosong. Tambahkan menu dulu.</p>
+          <h2 id="cart-heading" data-i18n="shop.cart">Pesanan Anda</h2>
+          <p id="empty-cart" data-i18n="shop.emptyCart">Keranjang masih kosong. Tambahkan menu dulu.</p>
           <ul id="cart-items" class="cart-items"></ul>
-          <p class="total">Total <strong id="cart-total">Rp0</strong></p>
+          <p class="total"><span data-i18n="shop.total">Total</span> <strong id="cart-total">Rp0</strong></p>
           <form id="order-form" novalidate>
-            <label for="order-tanggal">Untuk tanggal</label>
+            <label for="order-tanggal" data-i18n="shop.date">Untuk tanggal</label>
             <input id="order-tanggal" name="tanggal" type="date" required>
-            <label for="order-jam">Jam (opsional)</label>
+            <label for="order-jam" data-i18n="shop.time">Jam (opsional)</label>
             <input id="order-jam" name="jam" type="time">
-            <label for="order-cara">Diantar atau diambil</label>
+            <label for="order-cara" data-i18n="shop.method">Diantar atau diambil</label>
             <select id="order-cara" name="cara">
-              <option value="antar">Diantar</option>
+              <option value="antar" data-i18n="shop.deliver">Diantar</option>
               <option id="cara-ambil" value="ambil">Ambil sendiri</option>
             </select>
             <div id="delivery-fields">
-              <label for="order-wilayah">Wilayah</label>
+              <label for="order-wilayah" data-i18n="shop.area">Wilayah</label>
               <select id="order-wilayah" name="wilayah"></select>
-              <label for="order-alamat">Alamat antar</label>
+              <label for="order-alamat" data-i18n="shop.address">Alamat antar</label>
               <textarea id="order-alamat" name="alamat" rows="2" maxlength="300" autocomplete="street-address"></textarea>
             </div>
-            <label for="order-nama">Nama pemesan</label>
+            <label for="order-nama" data-i18n="shop.name">Nama pemesan</label>
             <input id="order-nama" name="nama" maxlength="80" autocomplete="name" required>
-            <label for="order-catatan">Catatan (opsional)</label>
+            <label for="order-catatan" data-i18n="shop.note">Catatan (opsional)</label>
             <textarea id="order-catatan" name="catatan" rows="2" maxlength="300"></textarea>
             <p id="order-error" class="error" role="alert" hidden></p>
-            <button id="place-order" type="submit" disabled>Siapkan pesan WhatsApp</button>
-            <small class="muted">Pesanan dikirim ke penjual lewat WhatsApp. Situs ini tidak menerima pembayaran.</small>
+            <button id="place-order" type="submit" data-i18n="shop.submit" disabled>Siapkan pesan WhatsApp</button>
+            <small class="muted" data-i18n="shop.formNote">Pesanan dikirim ke penjual lewat WhatsApp. Situs ini tidak menerima pembayaran.</small>
           </form>
         </section>
       </div>
       <p id="cart-status" class="visually-hidden" role="status"></p>
 
       <section id="confirmation" class="card confirmation" tabindex="-1" aria-labelledby="confirm-heading" hidden>
-        <h2 id="confirm-heading">Pesanan siap dikirim</h2>
-        <p>Kode pesanan: <strong id="confirm-code"></strong></p>
-        <pre id="confirm-message" class="message"></pre>
-        <a id="confirm-whatsapp" class="button whatsapp" target="_blank" rel="noopener" hidden>Kirim lewat WhatsApp</a>
+        <h2 id="confirm-heading" data-i18n="shop.confirmHeading">Pesanan siap dikirim</h2>
+        <p><span data-i18n="shop.code">Kode pesanan:</span> <strong id="confirm-code"></strong></p>
+        <p class="muted" data-i18n="shop.messageNote">Pesan untuk penjual ditulis dalam bahasa Indonesia.</p>
+        <pre id="confirm-message" class="message" lang="id"></pre>
+        <a id="confirm-whatsapp" class="button whatsapp" target="_blank" rel="noopener" data-i18n="shop.send" hidden>Kirim lewat WhatsApp</a>
         <p id="confirm-note" class="muted"></p>
       </section>
 
       <section id="info" class="card" aria-labelledby="info-heading">
-        <h2 id="info-heading">Info toko</h2>
+        <h2 id="info-heading" data-i18n="shop.info">Info toko</h2>
         <dl id="shop-facts" class="facts"></dl>
         <p id="how-to-order" class="muted"></p>
       </section>
 
       <section id="asisten" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Tanya {{NAMA}}</h2>
-        <p>Tanyakan menu, harga, jam buka dan wilayah antar, atau minta asisten mengisi keranjang dan menyiapkan pesan WhatsApp untuk Anda.</p>
-        <p class="assistant-note">Pesan Anda dan data halaman ini dikirim ke penyedia AI yang Anda pilih di pengaturan di bawah. Anda selalu mengonfirmasi sebelum pesanan disiapkan.</p>
+        <h2 id="assistant-heading" data-i18n="shop.ask">Tanya {{NAMA}}</h2>
+        <p data-i18n="shop.askIntro">Tanyakan menu, harga, jam buka dan wilayah antar, atau minta asisten mengisi keranjang dan menyiapkan pesan WhatsApp untuk Anda.</p>
+        <p class="assistant-note" data-i18n="shop.askNote">Pesan Anda dan data halaman ini dikirim ke model AI yang tertera di pengaturan di bawah. Anda selalu mengonfirmasi sebelum pesanan disiapkan.</p>
         <p id="assistant-status" role="status">Menyiapkan asisten… Jika pesan ini tidak berubah, asisten gagal dimuat. Halaman tetap bisa dipakai langsung.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-tools">
             <div data-ns-slot="agents"></div>
             <details class="assistant-settings">
-              <summary>⚙ Pengaturan model AI</summary>
+              <summary data-i18n="assistant.settings">⚙ Pengaturan model AI</summary>
               <div data-ns-slot="settings"></div>
             </details>
           </div>
@@ -98,9 +100,9 @@
       </section>
     </main>
     <footer>
-      <p>{{NAMA}} · {{LOKASI}} · Dibuat dengan Pasar Agen, situs agentik terbuka untuk usaha kecil</p>
+      <p data-i18n="footer.shop">{{NAMA}} · {{LOKASI}} · Dibuat dengan Pasar Agen, situs agentik terbuka untuk usaha kecil</p>
       {{KREDIT}}
-      <p>Kode sumber terbuka di bawah <a href="{{REPO}}/blob/main/LICENSE">Lisensi Apache 2.0</a> · <a href="{{REPO}}">Lihat kode di GitHub</a></p>
+      <p><span data-i18n="footer.license.pre">Kode sumber terbuka di bawah</span> <a href="{{REPO}}/blob/main/LICENSE" data-i18n="footer.license.link">Lisensi Apache 2.0</a> · <a href="{{REPO}}" data-i18n="footer.code">Lihat kode di GitHub</a></p>
     </footer>
   </body>
 </html>

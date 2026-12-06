@@ -29,5 +29,9 @@
         "contoh_dapur_ina": "https://contoh-dapur-ina-production.up.railway.app"
       }
     }
+  },
+  "demoRouter": {
+    "local": null,
+    "production": "https://demo-ai-production-3830f730.up.railway.app/v1"
   }
 }

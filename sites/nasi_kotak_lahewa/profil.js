@@ -36,7 +36,9 @@ export const PROFIL = {
       "nama": "Nasi kotak",
       "porsi": "1 kotak",
       "harga": 35000,
-      "isi": null
+      "isi": null,
+      "namaEn": "Boxed meal",
+      "porsiEn": "1 box"
     }
   ],
   "aturan": {
@@ -45,6 +47,12 @@ export const PROFIL = {
     "ongkir": null
   },
   "contoh": false,
+  "kategoriEn": "Boxed meals",
+  "deskripsiEn": "Ready-to-eat boxed meals (nasi kotak) for events, meetings, thanksgivings and office activities in North Nias and Gunungsitoli.",
+  "pembayaranEn": [
+    "Bank transfer (the seller sends the account number on WhatsApp)"
+  ],
+  "catatanHargaEn": "Estimated price. The seller confirms the final price when replying on WhatsApp.",
   "pemanggilPesanan": [
     "https://belanja-production.up.railway.app"
   ]

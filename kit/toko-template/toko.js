@@ -1,17 +1,20 @@
 // The shop page: renders the menu, the basket and the order form from profil.js, and
 // exports one page object, App.page, whose methods both the page's own buttons and the
 // assistant's actions (site-actions.js) call, so both follow the same rules.
+// Text follows the page's language (ID | EN switch); the seller's WhatsApp message is
+// always Indonesian.
 import { PROFIL } from "./profil.js";
 import { Toko } from "./toko-logic.js";
+import { I18n } from "./i18n.js";
 
 /**
  * The page object: basket state, rendering and the operations on it.
  */
 export class App {
   /**
-   * The shop's rules, shared with the bridge window and the tests.
+   * The shop's rules, shared with the bridge window and the tests, in the page's language.
    */
-  static toko = new Toko(PROFIL);
+  static toko = new Toko(PROFIL, I18n.current);
 
   /**
    * The one page object, made at startup.
@@ -28,6 +31,7 @@ export class App {
     this.cart = new Map();
     this.version = 0;
     this.lastOrder = null;
+    this.lastWhatsApp = null;
   }
 
   /**
@@ -39,11 +43,37 @@ export class App {
   static start(doc) {
     const page = new App(doc);
     App.page = page;
-    page.renderShop();
-    page.renderMenu();
-    page.renderCart();
+    I18n.vars = App.vars;
+    I18n.start();
+    page.renderAll();
     page.wireForm();
+    I18n.onChange(() => page.renderAll());
     return page;
+  }
+
+  /**
+   * The values page text fills in: the shop's name, place and kind.
+   *
+   * :return: The values.
+   */
+  static vars() {
+    return {
+      nama: PROFIL.nama,
+      lokasi: `${PROFIL.lokasi.kecamatan}, ${PROFIL.lokasi.kabupaten}`,
+      kategori: App.toko.loc(PROFIL, "kategori"),
+    };
+  }
+
+  /**
+   * Draw everything that depends on the language.
+   */
+  renderAll() {
+    this.renderShop();
+    this.renderMenu();
+    this.renderCart();
+    if (this.lastWhatsApp) {
+      this.el("confirm-note").textContent = this.lastWhatsApp.url ? I18n.t("shop.sendNote") : this.whatsAppReason();
+    }
   }
 
   /**
@@ -79,48 +109,51 @@ export class App {
   renderShop() {
     const fakta = App.toko.fakta();
     this.el("shop-name").textContent = PROFIL.nama;
-    this.el("shop-kind").textContent = `${PROFIL.kategori} · ${PROFIL.lokasi.kecamatan}, ${PROFIL.lokasi.kabupaten}`;
-    this.el("shop-description").textContent = PROFIL.deskripsi;
+    this.el("shop-kind").textContent = I18n.t("shop.kind");
+    this.el("shop-description").textContent = fakta.deskripsi;
     this.el("sample-note").hidden = !PROFIL.contoh;
     const facts = this.el("shop-facts");
     facts.replaceChildren();
     const rows = [
-      ["Lokasi", fakta.lokasi],
-      ["Jam buka", fakta.jamBuka],
-      ["Wilayah antar", fakta.wilayahAntar.join(", ")],
-      ["Ambil sendiri", fakta.bisaDiambilSendiri ? "Bisa" : "Belum dicantumkan"],
-      ["Pembayaran", fakta.pembayaran.join(", ")],
-      ["Minimal pesan", fakta.minimalPesan],
-      ["Pesan paling lambat", fakta.pesanPalingLambat],
-      ["Ongkos kirim", fakta.ongkosKirim],
+      ["fact.location", fakta.lokasi],
+      ["fact.hours", fakta.jamBuka],
+      ["fact.areas", fakta.wilayahAntar.join(", ")],
+      ["fact.pickup", fakta.bisaDiambilSendiri ? I18n.t("fact.yes") : I18n.t("fact.notStated")],
+      ["fact.payment", fakta.pembayaran.join(", ")],
+      ["fact.minimum", fakta.minimalPesan],
+      ["fact.lead", fakta.pesanPalingLambat],
+      ["fact.fee", fakta.ongkosKirim],
     ];
     for (const [label, value] of rows) {
-      facts.append(this.make("dt", label), this.make("dd", value));
+      facts.append(this.make("dt", I18n.t(label)), this.make("dd", value));
     }
     this.el("how-to-order").textContent = fakta.caraPesan;
-    if (fakta.catatanHarga) {
-      this.el("price-note").textContent = fakta.catatanHarga;
-    }
+    this.el("price-note").textContent = fakta.catatanHarga || "";
     const today = App.toko.hariIni();
-    const date = this.el("order-tanggal");
-    date.min = today.tanggal;
+    this.el("order-tanggal").min = today.tanggal;
     const area = this.el("order-wilayah");
-    area.replaceChildren();
-    for (const name of PROFIL.wilayahAntar) {
-      const option = this.make("option", name);
-      option.value = name;
-      area.append(option);
+    if (!area.childElementCount) {
+      for (const name of PROFIL.wilayahAntar) {
+        const option = this.make("option", name);
+        option.value = name;
+        area.append(option);
+      }
     }
     const pickup = this.el("cara-ambil");
     pickup.disabled = !PROFIL.bisaDiambil;
-    pickup.textContent = PROFIL.bisaDiambil ? "Ambil sendiri" : "Ambil sendiri (belum tersedia)";
+    pickup.textContent = I18n.t(PROFIL.bisaDiambil ? "shop.pickup" : "shop.pickupNone");
   }
 
   /**
-   * Show each menu item with a quantity field and an add button.
+   * Show each menu item with a quantity field and an add button, keeping the
+   * quantities already typed.
    */
   renderMenu() {
     const list = this.el("menu-items");
+    const typed = new Map();
+    for (const input of list.querySelectorAll("input[type=number]")) {
+      typed.set(input.id, input.value);
+    }
     list.replaceChildren();
     for (const item of App.toko.menuState()) {
       const card = this.make("article", "", "menu-item");
@@ -128,10 +161,10 @@ export class App {
       qty.type = "number";
       qty.min = "1";
       qty.max = "1000";
-      qty.value = "1";
       qty.id = `qty-${item.id}`;
-      qty.setAttribute("aria-label", `Jumlah ${item.nama}`);
-      const add = this.make("button", "Tambah");
+      qty.value = typed.get(qty.id) || "1";
+      qty.setAttribute("aria-label", I18n.t("shop.qty", {item: item.nama}));
+      const add = this.make("button", I18n.t("shop.add"));
       add.type = "button";
       add.addEventListener("click", this.onAdd.bind(this, item.id, qty));
       const row = this.make("div", "", "menu-row");
@@ -154,7 +187,7 @@ export class App {
    */
   onAdd(id, input) {
     const result = this.addItem(id, Number.parseInt(input.value, 10));
-    this.el("cart-status").textContent = result.ok === false ? result.reason : "Keranjang diperbarui.";
+    this.el("cart-status").textContent = result.ok === false ? result.reason : I18n.t("shop.cartUpdated");
   }
 
   /**
@@ -181,7 +214,8 @@ export class App {
       return {items: [], total: Toko.rupiah(0), kotak: 0, version: this.version};
     }
     const priced = App.toko.priced(items);
-    return {items: priced.lines, total: priced.totalTeks, kotak: priced.kotak, version: this.version};
+    const lines = priced.lines.map(({namaPenjual, ...line}) => line);
+    return {items: lines, total: priced.totalTeks, kotak: priced.kotak, version: this.version};
   }
 
   /**
@@ -192,6 +226,7 @@ export class App {
    */
   getState() {
     return {
+      bahasaHalaman: I18n.lang === "en" ? "English" : "Bahasa Indonesia",
       hariIni: App.toko.hariIni(),
       toko: {...App.toko.fakta(), tautanHalaman: this.doc.location ? this.doc.location.href.split("#")[0] : ""},
       menu: App.toko.menuState(),
@@ -209,14 +244,14 @@ export class App {
    */
   addItem(id, jumlah) {
     if (!App.toko.item(id)) {
-      return {ok: false, reason: `Menu "${id}" tidak ada.`, field: "id"};
+      return {ok: false, reason: App.toko.msg("unknownItem", {id: id}), field: "id"};
     }
     if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 1000) {
-      return {ok: false, reason: "Jumlah harus angka bulat 1 sampai 1000.", field: "jumlah"};
+      return {ok: false, reason: App.toko.msg("qtyRange"), field: "jumlah"};
     }
     const next = (this.cart.get(id) || 0) + jumlah;
     if (next > 1000) {
-      return {ok: false, reason: "Paling banyak 1000 kotak per menu.", field: "jumlah"};
+      return {ok: false, reason: App.toko.msg("qtyRange"), field: "jumlah"};
     }
     this.cart.set(id, next);
     this.version += 1;
@@ -233,10 +268,10 @@ export class App {
   setQuantities(items) {
     for (const line of items) {
       if (!App.toko.item(line.id)) {
-        return {ok: false, reason: `Menu "${line.id}" tidak ada.`, field: "items"};
+        return {ok: false, reason: App.toko.msg("unknownItem", {id: line.id}), field: "items"};
       }
       if (!Number.isInteger(line.jumlah) || line.jumlah < 0 || line.jumlah > 1000) {
-        return {ok: false, reason: "Jumlah harus angka bulat 0 sampai 1000.", field: "items"};
+        return {ok: false, reason: App.toko.msg("qtyRange"), field: "items"};
       }
     }
     for (const line of items) {
@@ -260,14 +295,14 @@ export class App {
     list.replaceChildren();
     for (const line of state.items) {
       const row = this.make("li");
-      const remove = this.make("button", "Hapus", "link");
+      const remove = this.make("button", I18n.t("shop.remove"), "link");
       remove.type = "button";
       remove.addEventListener("click", this.setQuantities.bind(this, [{id: line.id, jumlah: 0}]));
       row.append(this.make("span", `${line.jumlah} × ${line.nama}`), this.make("span", line.subtotal), remove);
       list.append(row);
     }
     this.el("empty-cart").hidden = state.items.length > 0;
-    this.el("cart-total").textContent = `${state.total} · ${state.kotak} kotak`;
+    this.el("cart-total").textContent = `${state.total} · ${state.kotak} ${I18n.t("shop.boxes")}`;
     this.el("place-order").disabled = state.items.length === 0;
   }
 
@@ -279,7 +314,7 @@ export class App {
    */
   checkOrder(args) {
     if (args.expectedVersion !== this.version) {
-      return {ok: false, reason: "Keranjang sudah berubah. Baca keranjang lagi lalu ulangi.", field: "expectedVersion"};
+      return {ok: false, reason: I18n.lang === "en" ? "The basket has changed. Read it again, then retry." : "Keranjang sudah berubah. Baca keranjang lagi lalu ulangi.", field: "expectedVersion"};
     }
     return App.toko.checkOrder({...args, items: this.cartItems()});
   }
@@ -299,16 +334,19 @@ export class App {
     }
     const kode = Toko.kodeBaru();
     const wa = App.toko.pesanWhatsApp(check, kode);
+    const when = `${check.tanggalLabel}${check.jam ? `, ${I18n.t("shop.at", {jam: check.jam})}` : ""}`;
+    const lines = check.lines.map(({namaPenjual, ...line}) => line);
     this.lastOrder = {
       kode: kode,
-      menu: check.lines,
+      menu: lines,
       total: check.totalTeks,
       kotak: check.kotak,
-      untuk: `${check.tanggalLabel}${check.jam ? `, pukul ${check.jam}` : ""}`,
-      cara: check.cara === "antar" ? `Diantar ke ${check.wilayah}` : "Diambil sendiri",
+      untuk: when,
+      cara: check.cara === "antar" ? I18n.t("window.deliverTo", {wilayah: check.wilayah}) : I18n.t("window.pickup"),
       whatsappSiap: Boolean(wa.url),
     };
-    this.showConfirmation(kode, check, wa);
+    this.lastWhatsApp = wa;
+    this.showConfirmation(kode, wa);
     let opened = false;
     if (wa.url && typeof window !== "undefined") {
       // Without "noopener" in the features, window.open reports whether a tab opened;
@@ -319,28 +357,34 @@ export class App {
         opened = true;
       }
     }
-    return {
-      ok: true,
-      kode: kode,
-      menu: check.lines,
-      total: check.totalTeks,
-      untuk: this.lastOrder.untuk,
-      cara: this.lastOrder.cara,
-      whatsapp: wa.url
-        ? (opened ? "WhatsApp dibuka dengan pesan yang sudah terisi. Pesanan sampai ke penjual setelah pengunjung menekan Kirim di WhatsApp."
-          : "Tombol Kirim lewat WhatsApp sudah muncul di halaman. Pesanan sampai ke penjual setelah pengunjung membukanya dan menekan Kirim.")
-        : wa.alasan,
-    };
+    const en = I18n.lang === "en";
+    let status = wa.alasan;
+    if (wa.url && opened) {
+      status = en ? "WhatsApp opened with the message filled in. The order reaches the seller when the visitor presses Send in WhatsApp."
+        : "WhatsApp dibuka dengan pesan yang sudah terisi. Pesanan sampai ke penjual setelah pengunjung menekan Kirim di WhatsApp.";
+    } else if (wa.url) {
+      status = en ? "A Send via WhatsApp button is on the page. The order reaches the seller when the visitor opens it and presses Send."
+        : "Tombol Kirim lewat WhatsApp sudah muncul di halaman. Pesanan sampai ke penjual setelah pengunjung membukanya dan menekan Kirim.";
+    }
+    return {ok: true, kode: kode, menu: lines, total: check.totalTeks, untuk: when, cara: this.lastOrder.cara, whatsapp: status};
+  }
+
+  /**
+   * Give why the order has no WhatsApp link, in the current language.
+   *
+   * :return: The reason.
+   */
+  whatsAppReason() {
+    return App.toko.pesanWhatsApp({lines: [], totalTeks: "", kotak: 0, tanggal: "2026-01-01", cara: "ambil"}, "").alasan;
   }
 
   /**
    * Show the order code, the message and the WhatsApp button.
    *
    * :param kode: The order code.
-   * :param check: The passed summary.
    * :param wa: The message, its link and why there may be none.
    */
-  showConfirmation(kode, check, wa) {
+  showConfirmation(kode, wa) {
     const box = this.el("confirmation");
     this.el("confirm-code").textContent = kode;
     this.el("confirm-message").textContent = wa.teks;
@@ -349,9 +393,7 @@ export class App {
     if (wa.url) {
       link.href = wa.url;
     }
-    this.el("confirm-note").textContent = wa.url
-      ? "Pesanan sampai ke penjual setelah Anda menekan Kirim di WhatsApp."
-      : wa.alasan;
+    this.el("confirm-note").textContent = wa.url ? I18n.t("shop.sendNote") : wa.alasan;
     box.hidden = false;
   }
 

@@ -3,6 +3,7 @@
 // so it reads the profile and the shop's rules directly, never page state.
 import { PROFIL } from "../profil.js";
 import { Toko } from "../toko-logic.js";
+import { I18n } from "../i18n.js";
 import { PesanWindow } from "./pesan-window.js";
 
 /**
@@ -45,7 +46,7 @@ class BridgeActions {
    * :return: Today, the facts with the page link, and the menu.
    */
   static read() {
-    const toko = new Toko(PROFIL);
+    const toko = new Toko(PROFIL, I18n.current);
     return {
       hariIni: toko.hariIni(),
       toko: {...toko.fakta(), tautanHalaman: new URL("../", import.meta.url).href},

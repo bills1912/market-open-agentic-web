@@ -35,22 +35,34 @@ export const PROFIL = {
       "nama": "Nasi kotak ayam bumbu",
       "porsi": "1 kotak",
       "harga": 33000,
-      "isi": "Nasi, ayam bumbu kuning, tumis sayur, sambal, air mineral"
+      "isi": "Nasi, ayam bumbu kuning, tumis sayur, sambal, air mineral",
+      "namaEn": "Spiced chicken boxed meal",
+      "porsiEn": "1 box",
+      "isiEn": "Rice, turmeric-spiced chicken, stir-fried vegetables, chili sauce, bottled water"
     },
     {
       "id": "rendang",
       "nama": "Nasi kotak rendang",
       "porsi": "1 kotak",
       "harga": 40000,
-      "isi": "Nasi, rendang sapi, sayur, sambal, buah, air mineral"
+      "isi": "Nasi, rendang sapi, sayur, sambal, buah, air mineral",
+      "namaEn": "Beef rendang boxed meal",
+      "porsiEn": "1 box",
+      "isiEn": "Rice, beef rendang, vegetables, chili sauce, fruit, bottled water"
     }
   ],
   "aturan": {
     "minimalPesan": 10,
     "pesanHariSebelumnya": 2,
-    "ongkir": "Rp25.000 per pengantaran ke Kota Gunungsitoli; gratis di Nias Utara"
+    "ongkir": "Rp25.000 per pengantaran ke Kota Gunungsitoli; gratis di Nias Utara",
+    "ongkirEn": "Rp25.000 per delivery to Gunungsitoli City; free in North Nias"
   },
   "contoh": true,
+  "kategoriEn": "Boxed meals",
+  "deskripsiEn": "Sample shop for demonstration: home-style boxed meals from Tuhemberua for North Nias and Gunungsitoli. Invented data.",
+  "pembayaranEn": [
+    "Bank transfer"
+  ],
   "pemanggilPesanan": [
     "https://belanja-production.up.railway.app"
   ]
